@@ -1,14 +1,15 @@
 /* 외출·휴가판 — GitHub Pages 공유본 전용 서비스 워커.
    네트워크 우선, 실패하면 캐시로 연다(지하철·부대 안에서도 앱이 뜨도록).
    앱을 새로 배포하면 CACHE 이름의 날짜를 올려 예전 사본을 지운다. */
-const CACHE = 'vacation-board-20261129';
+const CACHE = 'vacation-board-20261129b';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
