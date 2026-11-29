@@ -15646,7 +15646,15 @@ class VacationApp {
     }
     const state = await requestCalendarPermission();
     if (state !== 'granted') {
-      this.native.showToast('캘린더 권한이 없으면 기기 캘린더에 넣을 수 없어요', 'warning');
+      // 권한을 허용하지 않았으면 스위치도 꺼 둔다 — 켜진 채로 아무 일도 일어나지 않으면
+      // 사용자는 연동된 줄 안다(2026-11-29 야간 검수 · '다시 묻지 않음' 뒤에도 같은 규칙).
+      this.profile = { ...this.profile, calendarSync: false };
+      saveProfile(this.profile);
+      const sw = document.getElementById('calendarSyncToggle');
+      if (sw) sw.checked = false;
+      this.native.showToast(state === 'denied'
+        ? '캘린더 권한이 꺼져 있어 자동 연동을 껐어요 · 기기 설정에서 허용할 수 있어요'
+        : '캘린더 권한을 허용하지 않아 자동 연동을 껐어요', 'warning');
       this.updateCalendarSyncStatus();
       return;
     }
