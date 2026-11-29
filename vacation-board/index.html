@@ -1856,6 +1856,62 @@ body {
   border-bottom: 0;
 }
 
+/* ══════════════════════════════════════════════════════════════
+   기념일 축하 팝업 (34차)
+   진급일 · 입대 n00일 · 전역 D-n · 전역 당일 — 앱을 열면 하루 한 번.
+   토스 톤: 큰 말 하나, 숫자 두 칸. 금색은 라벨과 얇은 선에만 쓴다.
+   ══════════════════════════════════════════════════════════════ */
+.celebration-backdrop { align-items: center; background: var(--scrim-strong); z-index: var(--z-dialog); }
+.celebration-box {
+  position: relative; max-width: 400px; margin: 0 var(--sp-5);
+  border-radius: var(--r-xl); border-top: 0; border: 1px solid var(--line);
+  padding: var(--sp-6) var(--sp-5) var(--sp-4);
+  max-height: 86vh; overflow-y: auto; animation: celebrationIn var(--dur-push) var(--ease-out);
+}
+/* 카드 위쪽의 옅은 금빛 — 축하의 온도만 올리고 글자는 건드리지 않는다 */
+.celebration-box::before {
+  content: '';
+  position: absolute; left: 0; right: 0; top: 0; height: 120px;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: radial-gradient(120% 100% at 50% 0%, rgb(var(--gold-rgb) / 12%) 0%, rgb(var(--gold-rgb) / 0%) 72%);
+  pointer-events: none;
+}
+@keyframes celebrationIn {
+  from { transform: translateY(10px) scale(0.96); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.celebration-body { position: relative; }
+.celebration-kicker {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+  border-radius: var(--r-pill); background: var(--gold-soft); color: var(--gold);
+  font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.02em;
+}
+.celebration-title {
+  margin-top: var(--sp-3); color: var(--ink);
+  font-size: var(--fs-h1); font-weight: 700; line-height: var(--lh-h1); letter-spacing: -0.035em;
+  word-break: keep-all;
+}
+.celebration-meta { margin-top: var(--sp-2); color: var(--sub); font-size: var(--fs-label); }
+.celebration-stats { display: flex; gap: var(--sp-2); margin-top: var(--sp-5); }
+.celebration-stat {
+  flex: 1; padding: var(--sp-3) var(--sp-4);
+  background: var(--sunken); border-radius: var(--r-md);
+}
+.celebration-stat b {
+  display: block; color: var(--ink); font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.celebration-stat span { display: block; margin-top: 2px; color: var(--sub); font-size: var(--fs-caption); }
+.celebration-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-3); }
+.celebration-chip {
+  padding: 5px 10px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  color: var(--ink-2); font-size: var(--fs-caption); font-weight: 500;
+}
+.celebration-note { margin-top: var(--sp-3); color: var(--sub); font-size: var(--fs-label); }
+.celebration-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-6); }
+.celebration-actions .btn-sub { flex: 0 0 auto; padding-left: var(--sp-4); padding-right: var(--sp-4); white-space: nowrap; }
+.celebration-actions .btn-add { flex: 1; }
+
 </style>
   <style>
 /* ══════════════════════════════════════════════════════════════
@@ -3384,6 +3440,17 @@ body {
       <p id="backupModalDesc" class="modal-summary"></p>
       <textarea id="backupTextArea" rows="8" style="font-family:ui-monospace,monospace; font-size:0.78rem;"></textarea>
       <div id="backupModalActions" style="display:flex; gap:10px; margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- 군생활 기념일 축하 — 진급일 · 입대 n00일 · 전역 D-n · 전역 당일 (하루 한 번) -->
+  <div id="celebrationBackdrop" class="modal-backdrop celebration-backdrop" aria-hidden="true">
+    <div class="modal-box celebration-box">
+      <div id="celebrationBody" class="celebration-body"></div>
+      <div class="celebration-actions">
+        <button id="celebrationSave" class="btn-sub" type="button" onclick="window.vacationApp.saveCelebrationCard()">기념일 카드 저장</button>
+        <button id="celebrationOk" class="btn-add" type="button" onclick="window.vacationApp.closeCelebration()">확인</button>
+      </div>
     </div>
   </div>
 
@@ -8552,6 +8619,8 @@ class DexUI {
     this._encSkipped = false;
     this._encStamped = false;
     this.encounterSpeciesId = null;
+    // 조우가 끝났다 — 기념일 축하 팝업이 미뤄져 있으면 이제 띄운다(34차)
+    try { document.dispatchEvent(new CustomEvent('celebration:encounter-closed')); } catch (e) { /* 무시 */ }
   }
 
   /** 버튼이 부르는 수록 — 전역 엔딩은 길게 누르기가 먼저다 */
@@ -8679,6 +8748,62 @@ class DexUI {
       artEra: last ? last.era : null,
       artCaption: last ? `마지막 관측 · ${last.name}` : ''
     };
+  }
+
+  openCelebrationCard(item) {
+    const model = this.celebrationStoryModel(item);
+    if (!model) {
+      this.app.showAlert('카드는 도감이 있는 군종에서 만들 수 있어요', '기념일 카드');
+      return;
+    }
+    this.openStorySheetWithModel(model, '기념일 카드');
+  }
+
+  /**
+   * 축하 팝업의 기념일 하나를 9:16 카드 모델로 옮긴다.
+   * 숫자는 팝업과 같은 값(served·totalDays)을 쓴다 — 카드와 화면이 어긋나지 않게.
+   */
+  celebrationStoryModel(item) {
+    const sched = this.schedule;
+    const st = this.state;
+    if (!sched || !st || !item) return null;
+    const today = st.dayIndex;
+    const era = sched.eras.find((e) => today >= e.startDay && today <= e.endDay);
+    const todaySp = sched.species.find((s) => s.day === today);
+    // 오늘 새로 열린 생물이 있으면 그 생물, 없으면 지금 시대의 첫 생물을 세운다
+    const artId = todaySp ? todaySp.id : (era && era.species[0] ? era.species[0].id : DEX_MASCOT.speciesId);
+    const title = item.title;
+    const half = Math.ceil(title.length / 2);
+    return {
+      type: 'milestone',
+      kicker: item.kicker,
+      title,
+      titleLines: title.length > 8 ? [title.slice(0, half), title.slice(half)] : [title],
+      dateText: dot(item.date),
+      serveDay: item.served,
+      totalDays: item.totalDays,
+      pct: Math.min(1, Math.max(0, item.pct)),
+      progressLabel: '지금까지',
+      artSpeciesId: artId,
+      footnote: todaySp ? '이날 새 생물도 함께 열렸어요.' : ''
+    };
+  }
+
+  /** 이미 만든 모델 하나로 스토리 카드 시트를 연다(축하 팝업의 '기념일 카드 저장') */
+  openStorySheetWithModel(model, title = '기념일 카드') {
+    const host = document.getElementById('storyPreview');
+    if (!host || !model) return false;
+    this.storyModels = [model];
+    this.storySpeciesId = null;
+    const head = document.querySelector('#storyBackdrop .dex-sheet-head h3');
+    if (head) head.textContent = title;
+    const tabs = document.getElementById('storyTabs');
+    if (tabs) tabs.innerHTML = '';
+    const bd = document.getElementById('storyBackdrop');
+    if (bd) Sheet.open(bd, { onRequestClose: () => this.closeStorySheet() });
+    this.storyIndex = 0;
+    this.renderStory(0);
+    return true;
   }
 
   openStorySheet(preferred, mode = 'encounter') {
@@ -9577,6 +9702,21 @@ class NativeBridge {
 
   _mark() { this._lastHapticAt = Date.now(); }
 
+  /**
+   * 웹에서 지금 진동을 울릴 수 있는가.
+   * 브라우저는 사용자가 한 번도 화면을 만지지 않은 프레임의 navigator.vibrate 를 막고
+   * 콘솔에 오류를 남긴다(34차: 앱을 열자마자 뜨는 기념일 축하 팝업의 진동).
+   * 앱(APK)은 Capacitor Haptics 를 쓰므로 이 제한과 무관하다.
+   */
+  _canVibrate() {
+    if (!this.hasVibrate) return false;
+    try {
+      const ua = navigator.userActivation;
+      if (ua && ua.hasBeenActive === false) return false;
+    } catch (e) { /* 지원하지 않는 브라우저 — 그대로 시도 */ }
+    return true;
+  }
+
   /** 폐기(32차) — 일상 탭 진동. 아무 일도 하지 않는다. */
   hapticLight() {}
 
@@ -9592,7 +9732,7 @@ class NativeBridge {
     try {
       if (this.isCapacitor && window.Capacitor.Plugins?.Haptics) {
         window.Capacitor.Plugins.Haptics.notification({ type: 'SUCCESS' });
-      } else if (this.hasVibrate) {
+      } else if (this._canVibrate()) {
         navigator.vibrate([15, 40, 20]);
       }
     } catch (e) {
@@ -9608,7 +9748,7 @@ class NativeBridge {
     try {
       if (this.isCapacitor && window.Capacitor.Plugins?.Haptics) {
         window.Capacitor.Plugins.Haptics.notification({ type: 'WARNING' });
-      } else if (this.hasVibrate) {
+      } else if (this._canVibrate()) {
         navigator.vibrate([35, 30, 35]);
       }
     } catch (e) {
@@ -9628,7 +9768,7 @@ class NativeBridge {
     try {
       if (this.isCapacitor && window.Capacitor.Plugins?.Haptics) {
         window.Capacitor.Plugins.Haptics.impact({ style: 'HEAVY' });
-      } else if (this.hasVibrate) {
+      } else if (this._canVibrate()) {
         navigator.vibrate([22, 26, 40]);
       }
     } catch (e) {
@@ -12632,6 +12772,365 @@ class OnboardingWizard {
 
 
 /**
+ * celebrations.js — 군생활 기념일 축하 팝업 (34차 · 2026-11-29)
+ *
+ * 왜: 진급일·입대 n00일·전역 D-n 같은 '군생활의 특별한 날'은 그날이 지나면 기억에 남지 않는다.
+ *     앱을 열어 홈이 뜨는 순간 한 번 띄워, 그 날을 숫자와 함께 붙잡아 준다.
+ *
+ * 판정 기준 — calculator.js 의 타임라인(timeline) 하나만 본다.
+ *   served = diffCalendarDays(입대일, 오늘) + 1   입대일 = 1일째 (홈 '복무 N일째'와 같은 값)
+ *   left   = diffCalendarDays(오늘, 전역일)       전역일 = 0 (홈 'D-n'과 같은 값)
+ *   → 홈·도감의 복무일수·D-day 와 1일도 어긋나지 않는다(같은 자정 기준 헬퍼).
+ *
+ * 대상
+ *   · 진급일 — 일병·상병·병장 진급 당일 (사회복무요원은 계급이 없으므로 제외)
+ *   · 입대 100·200·300·400·500·600일째, 1주년(365일)
+ *   · 전역 D-500·D-400·D-300·D-200·D-100·D-50·D-30·D-10·D-1, 전역 당일
+ *
+ * 표시 규칙
+ *   · 온보딩을 마친 뒤 홈 첫 화면, 또는 날이 바뀌었을 때(onNewDay) 한 번
+ *   · 같은 날 같은 기념일은 한 번만 — 닫으면 spck_af_celebration 에 날짜와 id 를 남긴다
+ *   · 조우(발견) 장면·다른 시트가 열려 있으면 그것이 끝난 뒤에 띄운다
+ *   · 진동은 success 1회 (32차 '진동은 결과에만' 규칙)
+ */
+
+/** 같은 날 재노출을 막는 저장 키 — 복무 데이터(spck_af_profile 등)와는 별개다 */
+const CELEBRATION_SEEN_KEY = 'spck_af_celebration';
+
+/** 입대 후 n00일 기념일 */
+const CELEBRATION_DAY_MARKS = [100, 200, 300, 400, 500, 600];
+/** 전역 카운트 — 전역일에서 이만큼 남은 날 */
+const CELEBRATION_DDAYS = [500, 400, 300, 200, 100, 50, 30, 10, 1];
+
+/**
+ * 한 날에 두 기념일이 겹칠 때(예: 병장 진급일 = 전역 D-200) 무엇을 크게 쓸지 정하는 순서.
+ * 값이 클수록 앞에 온다. 목록에 없는 조합은 50.
+ */
+const CELEBRATION_WEIGHT = {
+  discharge: 100,
+  'rank:sgt': 96,
+  'rank:cpl': 94,
+  'rank:pfc': 92,
+  year: 86,
+  'day:600': 84,
+  'day:500': 82,
+  'day:400': 80,
+  'day:300': 78,
+  'day:200': 76,
+  'day:100': 74,
+  'dday:1': 70,
+  'dday:10': 68,
+  'dday:30': 66,
+  'dday:50': 64,
+  'dday:100': 62,
+  'dday:200': 60,
+  'dday:300': 58,
+  'dday:400': 56,
+  'dday:500': 54
+};
+
+function celebrationDot(dateStr) {
+  const s = String(dateStr || '');
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.replace(/-/g, '.') : s;
+}
+
+function celebrationWeekday(dateStr) {
+  const d = parseDate(dateStr);
+  return d ? '일월화수목금토'[d.getDay()] : '';
+}
+
+/**
+ * 오늘의 기념일 목록 — 없는 날이면 빈 배열.
+ *
+ * @param {object} timeline getRankTimeline()/getAppTimeline() 결과 (입대일·진급일·전역일)
+ * @param {Date|string} nowInput 기준 시각 (자정 기준으로만 비교한다)
+ * @param {object} [options] { branchId } — 없으면 timeline.branch.id
+ * @returns {Array<object>} [{ id, kind, title, kicker, short, weight, served, left, totalDays, date, ... }]
+ */
+function buildCelebrations(timeline, nowInput, options = {}) {
+  if (!timeline || !timeline.enlistDate || !timeline.dischargeDate) return [];
+  const now = nowInput instanceof Date ? nowInput : new Date(nowInput);
+  if (isNaN(now.getTime())) return [];
+
+  const enlistStart = startOfDay(timeline.enlistDate);
+  const dischargeStart = startOfDay(timeline.dischargeDate);
+  const todayStart = startOfDay(now);
+
+  const dayIndex = diffCalendarDays(enlistStart, todayStart);   // 입대일 = 0
+  const left = diffCalendarDays(todayStart, dischargeStart);    // 전역일 = 0
+  // 입대 전이거나 전역일이 지났으면 축하할 것이 없다
+  if (dayIndex < 0 || left < 0) return [];
+
+  const totalDays = diffCalendarDays(enlistStart, dischargeStart) + 1;
+  const served = Math.max(1, Math.min(totalDays, dayIndex + 1));
+  const date = formatDate(todayStart);
+  const dateDot = celebrationDot(date);
+  const weekday = celebrationWeekday(date);
+  const branchId = options.branchId || (timeline.branch && timeline.branch.id) || '';
+
+  const base = {
+    served,
+    left,
+    totalDays,
+    date,
+    dateDot,
+    weekday,
+    pct: totalDays > 1 ? (served - 1) / (totalDays - 1) : 0
+  };
+  const make = (id, kind, title, kicker, short) => Object.assign({
+    id,
+    kind,
+    title,
+    kicker,
+    short,
+    weight: Object.prototype.hasOwnProperty.call(CELEBRATION_WEIGHT, id) ? CELEBRATION_WEIGHT[id] : 50
+  }, base);
+
+  const out = [];
+
+  // 1) 진급일 — 그 날 00:00 에 이미 새 계급이다(홈과 같은 규칙)
+  if (branchId !== 'social') {
+    [['pfc', 'pfcDate', '일병'], ['cpl', 'cplDate', '상병'], ['sgt', 'sgtDate', '병장']].forEach((row) => {
+      const d = timeline[row[1]];
+      if (!d) return;
+      if (diffCalendarDays(startOfDay(d), todayStart) !== 0) return;
+      out.push(make(`rank:${row[0]}`, 'rank', `${row[2]} 진급`, '진급', `${row[2]} 진급`));
+    });
+  }
+
+  // 2) 입대 n00일 · 1주년 — '입대일 = 1일째' 기준(도감 기념일과 같은 셈)
+  CELEBRATION_DAY_MARKS.forEach((n) => {
+    if (served !== n) return;
+    out.push(make(`day:${n}`, 'day', `입대 ${n}일째`, '기념일', `${n}일`));
+  });
+  // 1주년 — '365일째'가 아니라 같은 월·일이 돌아온 날이다(윤년이 끼면 366일째가 된다)
+  const firstYear = new Date(enlistStart.getFullYear() + 1, enlistStart.getMonth(), enlistStart.getDate(), 12, 0, 0);
+  if (diffCalendarDays(startOfDay(firstYear), todayStart) === 0) {
+    out.push(make('year', 'year', '입대 1주년', '기념일', '1주년'));
+  }
+
+  // 3) 전역 카운트 · 전역 당일
+  if (left === 0) {
+    out.push(make('discharge', 'discharge', '전역하는 날', '전역', '전역'));
+  } else if (CELEBRATION_DDAYS.indexOf(left) !== -1) {
+    out.push(make(`dday:${left}`, 'dday', `전역까지 ${left}일`, '전역 카운트', `전역 D-${left}`));
+  }
+
+  // 큰 것 하나가 맨 앞 — 같은 무게면 먼저 만들어진 것(진급 → 입대일 → 전역 카운트)
+  return out
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => (b.it.weight - a.it.weight) || (a.i - b.i))
+    .map((x) => x.it);
+}
+
+/* ───────────── 같은 날 재노출 방지 ───────────── */
+
+/** { date: 'YYYY-MM-DD', ids: [...] } — 읽을 수 없으면 빈 값 */
+function loadCelebrationSeen() {
+  try {
+    const raw = localStorage.getItem(CELEBRATION_SEEN_KEY);
+    if (!raw) return { date: '', ids: [] };
+    const v = JSON.parse(raw);
+    if (!v || typeof v !== 'object') return { date: '', ids: [] };
+    return {
+      date: typeof v.date === 'string' ? v.date : '',
+      ids: Array.isArray(v.ids) ? v.ids.filter((x) => typeof x === 'string') : []
+    };
+  } catch (e) {
+    return { date: '', ids: [] };
+  }
+}
+
+function saveCelebrationSeen(seen) {
+  try {
+    safeStorageSet(CELEBRATION_SEEN_KEY, JSON.stringify({
+      date: String((seen && seen.date) || ''),
+      ids: ((seen && seen.ids) || []).slice(0, 24)
+    }));
+  } catch (e) { /* 저장 실패는 앱 동작에 영향 없음 */ }
+}
+
+/** 닫은 기념일을 오늘 날짜로 남긴다 — 날짜가 바뀌면 이전 기록은 버린다 */
+function markCelebrationsSeen(date, ids) {
+  const cur = loadCelebrationSeen();
+  const sameDay = cur.date === date;
+  const merged = (sameDay ? cur.ids : []).concat(ids || []);
+  const unique = merged.filter((x, i) => merged.indexOf(x) === i);
+  saveCelebrationSeen({ date, ids: unique });
+  return { date, ids: unique };
+}
+
+/** 오늘 아직 띄우지 않은 기념일만 */
+function pendingCelebrations(items, seen) {
+  if (!items || !items.length) return [];
+  const s = seen || loadCelebrationSeen();
+  if (s.date !== items[0].date) return items.slice();
+  return items.filter((it) => s.ids.indexOf(it.id) === -1);
+}
+
+/* ───────────── 팝업 ───────────── */
+
+class CelebrationUI {
+  constructor(app) {
+    this.app = app;
+    this._items = null;
+    this._deferred = false;
+    this._retryTimer = null;
+    this._bound = false;
+  }
+
+  /** 시트가 닫힐 때(Sheet.close) · 조우가 끝날 때(DexUI.closeEncounter) 미뤄 둔 팝업을 이어서 띄운다 */
+  bindDeferred() {
+    if (this._bound || typeof document === 'undefined') return;
+    this._bound = true;
+    document.addEventListener('sheet:closed', () => this._retryLater(280));
+    document.addEventListener('celebration:encounter-closed', () => this._retryLater(420));
+  }
+
+  _retryLater(delay) {
+    if (!this._deferred) return;
+    if (this._retryTimer) clearTimeout(this._retryTimer);
+    this._retryTimer = setTimeout(() => {
+      this._retryTimer = null;
+      this._deferred = false;
+      this.maybeShow();
+    }, delay);
+  }
+
+  /** 홈이 그려진 뒤 한 번 시도한다 */
+  schedule(delay = 900) {
+    this.bindDeferred();
+    if (this._timer) clearTimeout(this._timer);
+    this._timer = setTimeout(() => {
+      this._timer = null;
+      this.maybeShow();
+    }, Math.max(0, delay));
+  }
+
+  isOpen() {
+    const bd = document.getElementById('celebrationBackdrop');
+    return !!bd && bd.classList.contains('active');
+  }
+
+  encounterOpen() {
+    const dex = this.app && this.app.dex;
+    return !!(dex && dex.encounterOpen && dex.encounterOpen());
+  }
+
+  /** 오늘 띄울 것이 있는가 — 없으면 아무 일도 하지 않는다 */
+  pending() {
+    if (!this.app || !this.app.profile) return [];
+    let timeline = null;
+    try { timeline = getAppTimeline(this.app.profile); } catch (e) { return []; }
+    if (!timeline) return [];
+    const items = buildCelebrations(timeline, nowKst(), { branchId: this.app.profile.branchId });
+    return pendingCelebrations(items, loadCelebrationSeen());
+  }
+
+  /**
+   * 지금 띄울 수 있으면 띄운다.
+   * 다른 시트·조우가 위에 있으면 그 자리에서 물러나고, 그것이 닫히면 다시 온다.
+   */
+  maybeShow() {
+    if (!this.app || !this.app.profile) return false;
+    if (this.isOpen()) return false;
+    // 온보딩 도중에는 홈이 아직 사용자의 것이 아니다
+    const ob = document.getElementById('onboardingModalBackdrop');
+    if (ob && ob.classList.contains('active')) { this._defer(); return false; }
+    if (this.encounterOpen()) { this._defer(); return false; }
+    if (window.Sheet && Sheet.anyOpen()) { this._defer(); return false; }
+
+    const items = this.pending();
+    if (!items.length) return false;
+    return this.show(items);
+  }
+
+  _defer() {
+    this._deferred = true;
+    this.bindDeferred();
+  }
+
+  /** 조우 연출이 끝났다는 신호 — 미뤄 둔 팝업을 이어서 */
+  onEncounterClosed() {
+    this._retryLater(420);
+  }
+
+  show(items) {
+    const bd = document.getElementById('celebrationBackdrop');
+    if (!bd || !items || !items.length) return false;
+    this._items = items;
+    this._render(items);
+
+    // 카드 저장은 도감이 있는 군종에서만 (사회복무요원은 도감이 없다)
+    const save = document.getElementById('celebrationSave');
+    if (save) {
+      const hasDex = !!(this.app.dex && this.app.dex.schedule && this.app.dex.state);
+      save.style.display = hasDex ? '' : 'none';
+    }
+
+    this.app.lockBodyScroll(true);
+    Sheet.open(bd, { drag: false, dismissible: true, onRequestClose: () => this.close() });
+    try { this.app.native.hapticSuccess(); } catch (e) { /* 진동 실패는 무시 */ }
+    return true;
+  }
+
+  _render(items) {
+    const body = document.getElementById('celebrationBody');
+    if (!body) return;
+    const top = items[0];
+    const chips = items.slice(1)
+      .map((it) => `<span class="celebration-chip">${escapeHtml(it.short)}</span>`)
+      .join('');
+
+    // 도감에 오늘 새 생물이 열렸다면 한 줄로 알려 준다(별도 팝업을 또 띄우지 않는다)
+    let note = '';
+    try {
+      const dex = this.app.dex;
+      if (dex && dex.schedule && dex.state) {
+        const todaySp = dex.schedule.species.find((s) => s.day === dex.state.dayIndex);
+        if (todaySp) note = '도감에 새 생물도 함께 열렸어요';
+      }
+    } catch (e) { /* 도감 없음 */ }
+
+    const leftStat = top.left === 0
+      // 전역일에는 '0일 남음'을 쓰지 않는다 — 끝난 일을 남은 일처럼 읽히게 두지 않는다
+      ? `<div class="celebration-stat"><b>${top.totalDays}</b><span>일 복무를 마쳤어요</span></div>`
+      : `<div class="celebration-stat"><b>${top.served}</b><span>일째 복무</span></div>
+         <div class="celebration-stat"><b>${top.left}</b><span>일 남음</span></div>`;
+    body.innerHTML = `
+      <span class="celebration-kicker">${escapeHtml(top.kicker)}</span>
+      <h3 class="celebration-title" id="celebrationTitle">${escapeHtml(top.title)}</h3>
+      <p class="celebration-meta">${top.dateDot} (${top.weekday})</p>
+      <div class="celebration-stats">${leftStat}</div>
+      ${chips ? `<div class="celebration-chips">${chips}</div>` : ''}
+      ${note ? `<p class="celebration-note">${escapeHtml(note)}</p>` : ''}`;
+  }
+
+  /** 확인·배경 탭·뒤로가기 — 닫으면서 오늘 것은 다시 띄우지 않도록 남긴다 */
+  close() {
+    const bd = document.getElementById('celebrationBackdrop');
+    if (!bd) return;
+    if (bd.classList.contains('active') && this._items && this._items.length) {
+      markCelebrationsSeen(this._items[0].date, this._items.map((it) => it.id));
+    }
+    Sheet.close(bd);
+    this._items = null;
+    try { this.app.lockBodyScroll(false); } catch (e) { /* 무시 */ }
+  }
+
+  /** '기념일 카드 저장' — 오늘의 기념일을 9:16 카드로 (도감 스토리 카드와 같은 화면) */
+  saveCard() {
+    const item = this._items && this._items[0];
+    if (!item) { this.close(); return; }
+    this.close();   // 카드 시트가 축하 팝업 위에 겹치지 않게 먼저 닫는다
+    if (this.app.dex && this.app.dex.openCelebrationCard) {
+      this.app.dex.openCelebrationCard(item);
+    }
+  }
+}
+
+
+/**
  * app.js - 외출·휴가판 메인 오케스트레이션 엔진
  */
 
@@ -12753,6 +13252,8 @@ class VacationApp {
     this.audio = new DexAudio();
     try { this.audio.setEnabled(!loadDexAnim().soundOff); } catch (e) { /* 기본 켜짐 */ }
     this.dex = new DexUI(this);
+    // 군생활 기념일 축하 팝업 — 진급일·입대 n00일·전역 D-n·전역 당일 하루 한 번
+    this.celebration = new CelebrationUI(this);
     this.partnerId = loadPartnerId();   // 홈 파트너 생물 (spck_af_partner)
     this._partnerTimer = null;
     this._partnerBubbleTimer = null;
@@ -12859,6 +13360,9 @@ class VacationApp {
         setTimeout(() => this.native.showToast(notice.message, 'success'), firstRun ? 1200 : 350);
       }
     }
+
+    // 오늘이 기념일이면 홈이 한 번 그려진 뒤 축하 팝업을 띄운다(복구 안내와 겹치지 않게 조금 늦게)
+    if (!firstRun) this.celebration.schedule(notice ? 1400 : 900);
   }
 
   afterProfileLoaded() {
@@ -14334,6 +14838,8 @@ class VacationApp {
         // 군종·복무기간이 바뀌면 범위를 벗어나는 휴가가 생길 수 있으므로 바로 알린다
         this.warnLeavesOutsideService();
         this.unlockAfterOnboarding();
+        // 첫 설정을 마친 날이 기념일이면 그 자리에서 한 번 축하한다
+        this.celebration.schedule(1200);
         this.maybeAskNotificationConsent();
       },
       initialProfile,
@@ -14665,6 +15171,15 @@ class VacationApp {
   /** 홈의 '이정표 카드' — 다가오는 진급·기념일 카드를 독립적으로 연다 */
   openMilestoneCard() {
     this.dex.openStorySheet(null, 'milestone');
+  }
+
+  /* ── 기념일 축하 팝업 (34차) — 축하 팝업의 버튼이 부르는 두 길 ── */
+  closeCelebration() {
+    this.celebration.close();
+  }
+
+  saveCelebrationCard() {
+    this.celebration.saveCard();
   }
 
   /** 홈의 '전역 카드' — 전역일이 지나기 전에는 잠겨 있다 */
@@ -15415,6 +15930,8 @@ class VacationApp {
       }
     } catch (e) { console.warn('도감 자정 갱신 실패:', e); }
     this.native.syncLeaveNotifications(this.leaves, { reason: 'new-day' });
+    // 날이 바뀌면 그날의 기념일을 다시 본다(어제 닫은 것은 오늘에 영향이 없다)
+    try { this.celebration.schedule(600); } catch (e) { /* 팝업 실패는 화면 갱신에 영향 없음 */ }
     try { window.dispatchEvent(new CustomEvent('vacation:newday')); } catch (e) { /* 무시 */ }
   }
 
