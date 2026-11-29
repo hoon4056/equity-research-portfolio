@@ -14,8 +14,8 @@
 | 파일 | 역할 |
 | --- | --- |
 | `index.html` | 앱 본체 (CSS·JS·폰트 인라인 단일 파일, `work/vacation-app` 스토어 빌드 산출물) |
-| `manifest.webmanifest` | PWA 이름·아이콘·테마 색(`#0F7A63`)·standalone 설정 |
-| `icons/` | 홈 화면 아이콘 180·192·512, maskable 512 |
+| `manifest.webmanifest` | PWA 이름·아이콘·테마 색(`#030A1A`)·standalone 설정 |
+| `icons/` | 홈 화면 아이콘 180·192·512, maskable 512 (33차 아이콘 v4) |
 | `sw.js` | 오프라인 캐시(네트워크 우선 → 캐시 폴백) |
 
 배포본을 갱신할 때는 `work/vacation-app`에서 `python3 build.py --store`로 `dist-store/index.html`을
