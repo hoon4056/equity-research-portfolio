@@ -1,11 +1,11 @@
 {
-  "chain_head_date": "2026-11-30",
-  "chain_head_seq": 62,
-  "chain_head_sha256": "01a33a8247e49ce07eec29883ceb5ef53f9597ca5b4be885dfde855eaa816bc6",
+  "chain_head_date": "2026-12-01",
+  "chain_head_seq": 63,
+  "chain_head_sha256": "a3995261592ce679e20a8b143b583f76a6f6dd0b5158f53fe0ec825e334a934a",
   "chain_rule": "chain_sha256 = sha256(prev_chain_sha256 + '\\n' + seq + '\\n' + date + '\\n' + kind + '\\n' + snapshot_sha256)",
-  "days": 62,
-  "entries": 62,
-  "generated_at": "2026-11-30T23:06:51+09:00",
+  "days": 63,
+  "entries": 63,
+  "generated_at": "2026-12-01T23:09:21+09:00",
   "hash_algorithm": "sha256",
   "phases": {
     "Phase 1": {
