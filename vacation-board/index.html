@@ -3478,8 +3478,13 @@ body {
         <div class="setting-group-title">초기화</div>
         <button class="btn-sub" style="width:100%;" onclick="window.vacationApp.confirmRelaunchOnboarding()">군종·기본 설정 처음부터</button>
         <div class="setting-desc">군종·입대일·수료일만 다시 골라요. 등록한 기록은 남아요</div>
-        <button id="clearAllRecordsBtn" class="btn-sub btn-quiet-danger" style="width:100%; margin-top:16px;" onclick="window.vacationApp.confirmClearAllRecords()">모든 기록 삭제</button>
-        <div class="setting-desc">휴가·외출·메모·약속·도감 기록을 지워요. 입대일 같은 기본 설정은 그대로 남고, 지운 기록은 되돌릴 수 없어요</div>
+      </div>
+
+      <!-- 기록 삭제 — 초기화(설정 다시 고르기)와 섞이지 않게 따로 둔다(43차) -->
+      <div class="setting-group" data-settings-group="기록 삭제">
+        <div class="setting-group-title">기록 삭제</div>
+        <button id="clearAllRecordsBtn" class="btn-sub btn-quiet-danger" style="width:100%;" onclick="window.vacationApp.confirmClearAllRecords()">모든 기록 삭제</button>
+        <div class="setting-desc">휴가·외출·면회·메모·약속·도감 기록을 두 번 확인한 뒤 지워요. 입대일 같은 기본 설정은 남고, 지운 기록은 되돌릴 수 없어요</div>
       </div>
     </div>
   </div>
@@ -14204,13 +14209,14 @@ async function renderMeetStoryCard(canvas, model) {
   const perCol = twoCol ? Math.ceil(n / 2) : n;
 
   const headH = 172;   // 이름표·제목·(기간 · 만날 곳)
-  const room = C.safeBottom - (C.safeTop + headH) - 36;
+  const legendH = 78;  // 표 아래 한 줄 범례가 차지할 자리(43차) — 표 높이를 계산할 때 미리 빼 둔다
+  const room = C.safeBottom - (C.safeTop + headH) - 36 - legendH;
   // 표 높이 = (머리 여백 0.28 + 열 머리글 0.62 + 줄 수) × 줄 높이 → 카드 아래 56px 를 남기고 역산한다
   const rowH = Math.max(52, Math.min(150, Math.floor((room - 56) / (perCol + 0.9))));
   const tableH = Math.round(rowH * 0.28) + Math.round(rowH * 0.62) + perCol * rowH;
   const cardH = Math.min(room, tableH + 56);
 
-  const blockH = headH + 24 + cardH;
+  const blockH = headH + 24 + cardH + legendH;
   const yStart = Math.max(C.safeTop, Math.round((C.h - blockH) / 2));
 
   ctx.font = meetFont(600, 30);
@@ -14279,6 +14285,16 @@ async function renderMeetStoryCard(canvas, model) {
   } else {
     meetDrawTable(ctx, model, cardX + padX, top, colW, rowH);
   }
+
+  // 한 줄 범례 — 이 카드는 앱을 모르는 사람이 스토리에서 처음 보는 화면이다(43차).
+  // 표보다 눈에 덜 띄게, 카드 아래 여백에만 둔다.
+  const legend = '○ 자리 있음  ·  빗금 약속 있음  ·  — 자리 없음';
+  ctx.font = meetFont(500, 26);
+  ctx.fillStyle = C.muted;
+  ctx.textAlign = 'center';
+  const legendY = Math.min(C.safeBottom - 20, top + cardH + 40);
+  ctx.fillText(legend, C.w / 2, legendY);
+  ctx.textAlign = 'left';
 
   return c;
 }
@@ -16485,10 +16501,13 @@ class VacationApp {
     if (slotDays) counts.push(`점심·저녁 약속 ${slotDays}일분`);
     const placeCount = Object.keys(this.meetPlaces || {}).length;
     if (placeCount) counts.push(`만날 곳 ${placeCount}개`);
-    const what = counts.length ? counts.join(' · ') : '아직 저장된 기록이 없어요';
+    // 건수는 두 개씩 끊어 한 줄로 묶는다 — 마지막 항목만 다음 줄로 떨어지는 일(고아 줄바꿈)을 줄인다
+    const lines = [];
+    for (let i = 0; i < counts.length; i += 2) lines.push(counts.slice(i, i + 2).join(' · '));
+    const what = lines.length ? lines.join('\n') : '아직 저장된 기록이 없어요';
 
     this.showConfirm(
-      `${what}\n\n휴가·외출·면회·메모·약속·도감 기록을 모두 지워요.\n입대일 같은 기본 설정은 그대로 남아요.\n지운 기록은 되돌릴 수 없어요.`,
+      `${what}\n\n위 기록과 약속·도감 기록이 모두 사라지고,\n입대일 같은 기본 설정만 남아요. 되돌릴 수 없어요.`,
       () => this.confirmClearAllRecordsFinal(),
       { title: '모든 기록 삭제', okLabel: '계속', cancelLabel: '취소' }
     );
@@ -16497,9 +16516,9 @@ class VacationApp {
   /** '모든 기록 삭제' 2차 확인 — 첫 확인과 문장이 겹치지 않게 마지막 결과를 말한다 */
   confirmClearAllRecordsFinal() {
     this.showConfirm(
-      '한 번 더 확인할게요.\n\n지금 지우면 백업 파일에 없는 기록은 되살릴 수 없어요.\n정말 모두 지울까요?',
+      '정말 모두 지울까요?\n\n지금 지우면 되살릴 수 없어요.',
       () => this.clearAllRecordsNow(),
-      { title: '마지막 확인', okLabel: '모두 삭제', cancelLabel: '그만두기', danger: true }
+      { title: '마지막 확인', okLabel: '모두 삭제', cancelLabel: '취소', danger: true }
     );
   }
 
@@ -17556,11 +17575,11 @@ class VacationApp {
     const enabled = this.native.leaveAlertsEnabled();
 
     if (!st.supported) {
-      status.textContent = '이 환경에서는 예약 알림을 쓸 수 없어요. 앱(APK)에서 켜면 휴가 출발·복귀 때 알려 줘요.';
+      status.textContent = '이 환경에서는 예약 알림을 쓸 수 없어요. 휴대폰에 설치한 앱에서 켜면 휴가 출발·복귀 때 알려 줘요';
     } else if (!enabled) {
       status.textContent = '알림이 꺼져 있어요';
     } else if (!st.native) {
-      status.textContent = '웹에서는 알림을 예약할 수 없어요. 앱(APK)에서 켜면 휴가 출발·복귀 때 알려 줘요.';
+      status.textContent = '웹에서는 알림을 예약할 수 없어요. 휴대폰에 설치한 앱에서 켜면 휴가 출발·복귀 때 알려 줘요';
     } else if (st.permission === 'granted' && st.canSchedule) {
       status.textContent = '알림 권한 허용됨 · 등록된 휴가에 맞춰 예약돼요';
     } else if (st.permission === 'denied') {
