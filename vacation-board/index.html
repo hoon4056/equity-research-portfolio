@@ -1217,11 +1217,14 @@ body {
 .quick-btn:active { opacity: 0.82; }
 
 /* ── 휴가 탭 ───────────────────────────────────────────────── */
-#screen-leave .screen-scroll { padding-bottom: calc(28px + var(--safe-area-inset-bottom, 0px)); }
-/* 44차 — 목록 아래 등록 버튼(떠 있는 + 대신) */
+#screen-leave .screen-scroll { padding-bottom: calc(24px + var(--safe-area-inset-bottom, 0px)); }
+/* 44차 — 목록 아래 등록 버튼(떠 있는 + 대신). 목록이 길어도 화면 아래에 붙어 있어
+   '등록은 어디서 하나'를 찾지 않게 한다. */
 .leave-register-btn {
+  position: sticky; bottom: 0;
   width: 100%; min-height: 52px; margin-top: 2px;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 6px 18px rgb(var(--ink-rgb) / 18%);
 }
 .leave-accrual-btn { width: 100%; margin-top: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .leave-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 2px 8px; }
