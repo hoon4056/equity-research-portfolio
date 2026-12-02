@@ -588,6 +588,8 @@ tbody tr[data-leave-id] { cursor: pointer; }
 tbody tr[data-leave-id]:active { background: var(--card-sunk); }
 .leave-period { font-size: var(--fs-label); font-weight: 500; color: var(--ink); white-space: nowrap; }
 .leave-period .dash { color: var(--sub); }
+/* 휴가 상세 시트 — 기간 줄 오른쪽에 총 일수를 붙인다(별도 '일수' 행을 걷었다) */
+.leave-sheet-days { margin-left: 8px; color: var(--sub); font-weight: 500; }
 .leave-kind { font-size: var(--fs-label); font-weight: 500; color: var(--ink-2); line-height: 1.35; white-space: normal; }
 .memo-line { font-size: var(--fs-caption); font-weight: 500; color: var(--sub); margin-top: 2px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-open {
@@ -637,7 +639,7 @@ tbody tr[data-leave-id]:active { background: var(--card-sunk); }
 .cal-legend .lg-swatch.is-past { background: var(--accent); opacity: 0.45; }
 .cal-legend .lg-swatch.is-sched { background: var(--accent); }
 .cal-legend .lg-swatch.is-today { background: var(--gold); }
-.cal-legend .lg-swatch.is-out { background: transparent; border: 1px solid var(--line); }
+.cal-legend .lg-swatch.is-out { background: transparent; border: 1px solid var(--sub); opacity: 0.55; }
 .calendar-container { display: flex; flex-direction: column; gap: 18px; }
 .month-block { border: none; border-radius: 0; padding: 0; background: transparent; }
 .month-title { font-weight: 500; font-size: var(--fs-label); margin-bottom: 8px; text-align: center; color: var(--sub); letter-spacing: 0.01em; }
@@ -737,6 +739,8 @@ body.keyboard-open .dex-sheet { scroll-behavior: auto; }
 
 /* 설정 */
 .setting-group { margin-bottom: 12px; background: var(--card-sunk); padding: 14px 16px; border-radius: var(--r-md); border: none; }
+/* 날짜 시트 — 휴가 카드·약속 카드가 각자 배경을 가져 바깥 판은 두지 않는다(44차) */
+.day-info-group { margin-bottom: 16px; }
 .setting-group-title { font-size: var(--fs-caption); font-weight: 600; color: var(--sub); letter-spacing: 0.02em; margin-bottom: 10px; }
 .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 .setting-row:last-child { margin-bottom: 0; }
@@ -1213,7 +1217,12 @@ body {
 .quick-btn:active { opacity: 0.82; }
 
 /* ── 휴가 탭 ───────────────────────────────────────────────── */
-#screen-leave .screen-scroll { padding-bottom: calc(96px + var(--safe-area-inset-bottom, 0px)); }
+#screen-leave .screen-scroll { padding-bottom: calc(28px + var(--safe-area-inset-bottom, 0px)); }
+/* 44차 — 목록 아래 등록 버튼(떠 있는 + 대신) */
+.leave-register-btn {
+  width: 100%; min-height: 52px; margin-top: 2px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
 .leave-accrual-btn { width: 100%; margin-top: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .leave-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 2px 8px; }
 .leave-count { font-size: var(--fs-caption); font-weight: 600; color: var(--sub); }
@@ -1242,22 +1251,30 @@ body {
 }
 .fab .fab-ico { width: 26px; height: 26px; }
 .fab:active { transform: scale(0.96); }
+/* 44차 — 아이콘만 있던 버튼을 '휴가 등록' 알약으로. 오른쪽 아래 엄지 자리는 그대로 */
+.fab.fab-labeled {
+  width: auto; height: 52px; min-width: 0; padding: 0 20px 0 16px; gap: 6px;
+  border-radius: var(--r-pill); font-size: var(--fs-label); font-weight: 650; letter-spacing: -0.01em;
+}
+.fab.fab-labeled .fab-ico { width: 20px; height: 20px; }
 
 /* 휴가 목록 — 표가 아니라 '줄'로 읽힌다: [상태] [기간 / 종류] [›] */
 .leave-list-card { padding: 4px 18px; }
 .leave-table, .leave-table tbody { display: block; width: 100%; }
 .leave-table tr[data-seg] {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) 44px;
+  /* 44차 — '예정/다녀옴' 배지를 걷으면서 첫 칸은 내용이 있을 때만(휴가 중) 폭을 갖는다 */
+  grid-template-columns: auto minmax(0, 1fr) 44px;
   grid-template-areas: "st period open" "st kind open";
   align-items: center;
-  gap: 2px 10px;
+  gap: 2px 0;
   padding: 12px 0;
   border-top: 1px solid var(--line-soft);
   text-align: left;
   cursor: pointer;
 }
-.leave-table tr[data-seg] td:nth-child(1) { align-self: start; padding-top: 1px; }
+.leave-table tr[data-seg] td:nth-child(1) { align-self: start; padding-top: 1px; padding-right: 10px; }
+.leave-table tr[data-seg] td:nth-child(1):empty { display: none; }
 .leave-table tr[data-seg]:first-child { border-top: none; }
 .leave-table tr[data-seg]:active { background: var(--sunken); }
 .leave-table tr[data-seg] td { border: none; padding: 0; }
@@ -1279,6 +1296,8 @@ body {
 }
 .cal-nav-month { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .cal-nav-label { min-width: 96px; text-align: center; font-size: var(--fs-body); font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+/* 연간 보기의 제목 — '복무 전체' 아래에 기간을 작게 */
+.cal-nav-label .cal-nav-span { display: block; margin-top: 2px; font-size: var(--fs-caption); font-weight: 500; color: var(--sub); letter-spacing: 0; }
 .cal-segment { display: inline-flex; align-items: center; padding: 3px; background: var(--sunken); border-radius: var(--r-md); }
 .cal-seg-btn {
   min-height: 44px; min-width: 52px; padding: 0 12px;
@@ -1320,7 +1339,7 @@ body {
 .mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .mini-day { display: block; aspect-ratio: 1 / 1; border-radius: var(--r-sm); background: var(--line-soft); }
 .mini-day.empty { background: transparent; }
-.mini-day.is-out { background: transparent; }
+.mini-day.is-out { background: transparent; border: 1px solid var(--line); }
 .mini-day.is-today { background: var(--gold); }
 .mini-day.is-leave { background: var(--accent); }
 .mini-day.is-leave-past { background: var(--accent); opacity: 0.45; }
@@ -1331,6 +1350,7 @@ body {
 .sheet-form.collapsible-card .collapsible-content { padding: 0; }
 .sheet-form.collapsible-card.open .collapsible-content { max-height: none; opacity: 1; padding: 0 0 4px 0; }
 .form-total-badge { min-height: 18px; margin-bottom: 6px; font-size: var(--fs-caption); font-weight: 600; color: var(--sub); }
+.form-total-badge:empty { display: none; }
 .form-total-badge.is-accent { color: var(--accent); }
 .form-total-badge.is-danger { color: var(--danger); }
 
@@ -2041,6 +2061,8 @@ body {
 /* 연필 — 이 줄이 '읽는 글자'가 아니라 그 자리에서 고치는 칸임을 알린다 */
 .slots-place-mark { flex: none; display: inline-flex; color: var(--muted); }
 .slots-place-mark .ico { width: 14px; height: 14px; }
+/* 44차 — '만날 곳'이라는 칸 이름(연필만 있으면 값이 어디서 온 글자인지 알 수 없다) */
+.slots-place-label { flex: none; color: var(--muted); font-size: var(--fs-caption); }
 
 /* 표 — 머리글과 날짜 줄이 같은 격자를 써서 두 칸이 위아래로 정확히 선다 */
 .slots-grid { margin-top: var(--sp-1); }
@@ -2300,6 +2322,9 @@ body {
 .dex-hero-links button small { font-size: var(--fs-caption); font-weight: 500; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dex-hero-links button:active { background: var(--sunken); }
 .dex-hero-links button.is-locked { opacity: 0.55; }
+/* 44차 — 흐려진 것만으로는 '눌러도 안 되는 카드'인지 알 수 없어 자물쇠를 붙였다 */
+.dex-hero-links button .lock-ico { display: inline-flex; width: 13px; height: 13px; margin-left: 4px; vertical-align: -2px; color: var(--muted); }
+.dex-hero-links button .lock-ico svg { width: 13px; height: 13px; }
 .dex-ring { position: relative; flex: none; width: 74px; height: 74px; }
 .dex-ring svg { width: 74px; height: 74px; transform: rotate(-90deg); }
 .dex-ring-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -3103,6 +3128,9 @@ body {
       <header class="app-header">
         <h1 class="app-title">외출·휴가판</h1>
         <div class="header-actions">
+          <!-- 44차 — 하단 '휴가' 탭과 이름이 같아 헷갈린다는 지적이 있었지만, 홈에서 한 번에 등록으로 가는
+               빠른 진입은 남긴다(테스트·사용 습관 모두 이 버튼을 쓴다). 아래 휴가 탭의 큰 버튼에는
+               '휴가 등록'이라는 글자를 붙여, 두 곳이 같은 일을 한다는 것을 분명히 했다. -->
           <button class="header-chip" type="button" onclick="window.vacationApp.startNewLeave()" aria-label="휴가 등록 열기"><span data-icon="plus" data-icon-class="ico ico-inline"></span>휴가</button>
           <button class="icon-btn" type="button" onclick="openSettingsModal()" aria-label="설정">
             <span data-icon="settings"></span>
@@ -3135,11 +3163,12 @@ body {
                 <span class="fact-label">전역일</span>
                 <span class="fact-value" id="heroDischargeDate">-</span>
               </div>
-              <div class="hero-fact is-link" id="nextRankRow" role="button" tabindex="0" onclick="window.vacationApp.jumpToNextRank()">
+              <!-- 세 줄(전역일·다음 진급·다음 월급)은 같은 무게의 사실이다. 44차 — 진급 줄에만 있던
+                   화살표를 걷어, 눌러도 되는 줄처럼 보이지 않게 맞췄다. -->
+              <div class="hero-fact" id="nextRankRow">
                 <span class="fact-label">다음 진급</span>
                 <span class="fact-value"><b id="heroRankLabel">상병</b><span class="fact-dday" id="heroRankDday">D-0</span></span>
                 <span class="fact-meta" id="nextRankMeta"></span>
-                <span data-icon="chevron-right" data-icon-class="ico fact-chev"></span>
               </div>
               <!-- 남은 휴가는 '총 얼마를 받는지'를 모르면 읽히지 않는다(2026-11-28 사용자 지적) →
                    매달 확정으로 오는 다음 급여일로 바꿨다. 휴가 잔여는 휴가 탭이 총량과 함께 보여 준다. -->
@@ -3181,7 +3210,9 @@ body {
             <div class="card-head">
               <div class="card-head-left">
                 <h2 class="card-title">다음 일정</h2>
-                <!-- 이번 달에 이미 잡힌 휴가·외출의 양 — 다음 일정만으로는 안 보이는 '이번 달의 밀도' -->
+                <!-- 44차 — '12월 휴가 5일 · 외출 0회'를 걷었다. 바로 아래 두 줄이 이미 그 내용을 말하고,
+                     무엇을 세는 숫자인지(이번 달 전체인지 남은 것인지) 알 수 없었다.
+                     빈 자리는 테스트·스크린리더 호환을 위해 남겨 둔다. -->
                 <span class="card-sub" id="homeMonthSummary"></span>
               </div>
               <button class="card-link" type="button" onclick="window.vacationApp.goTab('calendar')">달력<span data-icon="chevron-right" data-icon-class="ico"></span></button>
@@ -3257,16 +3288,15 @@ body {
             <div id="statsContainer" class="stats-container">
               <!-- app.js에서 동적 렌더링 -->
             </div>
-            <button class="btn-sub leave-accrual-btn" type="button" onclick="window.vacationApp.openAccrualSheet()"><span data-icon="plus" data-icon-class="ico ico-inline"></span>포상·위로 추가</button>
+            <button class="btn-sub leave-accrual-btn" type="button" onclick="window.vacationApp.openAccrualSheet()"><span data-icon="plus" data-icon-class="ico ico-inline"></span>포상·위로 일수 추가</button>
           </section>
 
-          <!-- 예정 / 다녀옴 -->
+          <!-- 예정 / 다녀옴 — 44차: 목록 위 '1건' 카운트를 걷었다(지금 고른 묶음이 이미 화면이다) -->
           <div class="leave-list-head">
             <div class="segment" role="group" aria-label="휴가 목록 구분">
               <button class="segment-btn is-on" type="button" data-leave-seg="upcoming" aria-pressed="true" onclick="window.vacationApp.setLeaveSegment('upcoming')">예정</button>
               <button class="segment-btn" type="button" data-leave-seg="past" aria-pressed="false" onclick="window.vacationApp.setLeaveSegment('past')">다녀옴</button>
             </div>
-            <span class="leave-count" id="leaveCount"></span>
           </div>
 
           <section class="glass-card leave-list-card">
@@ -3288,13 +3318,14 @@ body {
             <div id="leaveEmpty" class="empty-state" style="display:none;"></div>
           </section>
 
+          <!-- 44차 — 목록 위에 떠 있던 검은 원형 + 는 마지막 줄의 화살표를 덮어 오탭을 만들었다.
+               목록 바로 아래, 같은 폭의 버튼으로 내려 '휴가 등록'이라고 적는다. -->
+          <button class="btn-add leave-register-btn" type="button" onclick="window.vacationApp.startNewLeave()">
+            <span data-icon="plus" data-icon-class="ico ico-inline"></span>휴가 등록
+          </button>
+
         </div>
       </div>
-
-      <!-- 우하단 엄지 영역 -->
-      <button class="fab" type="button" onclick="window.vacationApp.startNewLeave()" aria-label="휴가 등록">
-        <span data-icon="plus" data-icon-class="ico fab-ico"></span>
-      </button>
     </section>
 
     <!-- ──────────────────────── 달력 ──────────────────────── -->
@@ -3421,10 +3452,10 @@ body {
         <div class="setting-desc">조기전역·의병전역처럼 실제 전역일이 당겨졌을 때만 넣으세요. 비워 두면 복무 기간으로 계산한 전역일을 써요</div>
 
         <div class="setting-row" style="margin-top:14px;">
-          <label class="setting-label" for="expectedLeaveInput">목표 휴가 (일)</label>
+          <label class="setting-label" for="expectedLeaveInput">받을 휴가 (일)</label>
           <input type="number" id="expectedLeaveInput" class="setting-input" inputmode="numeric">
         </div>
-        <div class="setting-desc">전역까지 받을 휴가 목표예요</div>
+        <div class="setting-desc">전역까지 받는 연가예요. 모르면 그대로 두세요</div>
 
         <div class="setting-row" style="margin-top:14px;">
           <label class="setting-label" for="crewToggle">크루제 교대근무</label>
@@ -3528,9 +3559,12 @@ body {
               </button>
               <input type="text" id="endDate" class="df-proxy" inputmode="none" tabindex="-1" aria-hidden="true" autocomplete="off">
             </div>
+            <!-- 44차 — 기간 합계는 날짜 바로 아래에서 읽혀야 한다(아래 '등록' 옆에서는 무엇을 세는 숫자인지 멀었다) -->
             <div class="full-width">
-              <span class="form-label" id="leaveKindLabel">종류·일수</span>
-              <div id="leaveTypeContainer" role="group" aria-labelledby="leaveKindLabel">
+              <div id="formTotalDaysBadge" class="form-total-badge" aria-live="polite"></div>
+            </div>
+            <div class="full-width">
+              <span class="form-label" id="leaveKindLabel">종류·일수</span>              <div id="leaveTypeContainer" role="group" aria-labelledby="leaveKindLabel">
                 <div class="leave-type-row">
                   <button type="button" class="type-btn" data-selectfield="leaveKind" data-title="휴가 종류"
                     data-options="[{&quot;value&quot;:&quot;연가&quot;,&quot;label&quot;:&quot;연가&quot;},{&quot;value&quot;:&quot;성과제&quot;,&quot;label&quot;:&quot;성과외박&quot;},{&quot;value&quot;:&quot;포상&quot;,&quot;label&quot;:&quot;포상휴가&quot;},{&quot;value&quot;:&quot;위로&quot;,&quot;label&quot;:&quot;위로휴가&quot;},{&quot;value&quot;:&quot;청원&quot;,&quot;label&quot;:&quot;청원휴가&quot;},{&quot;value&quot;:&quot;보상&quot;,&quot;label&quot;:&quot;보상휴가&quot;},{&quot;value&quot;:&quot;기타&quot;,&quot;label&quot;:&quot;기타&quot;}]"
@@ -3549,11 +3583,11 @@ body {
               <button class="btn-sub" style="width:100%; margin-top:8px;" onclick="addLeaveTypeRow()"><span data-icon="plus" data-icon-class="ico ico-inline"></span>종류 추가</button>
             </div>
             <div class="full-width">
-              <label for="memoInput">메모</label>
-              <input type="text" id="memoInput" placeholder="예: 당직 근무, 복귀 KTX">
+              <!-- 44차 — 이 칸의 값이 목록·시트의 제목이 된다. '메모'만 쓰면 이름을 어디 적어야 할지 몰랐다. -->
+              <label for="memoInput">휴가 이름 · 메모</label>
+              <input type="text" id="memoInput" placeholder="예: 겨울 휴가, 부모님 여행">
             </div>
             <div class="full-width">
-              <div id="formTotalDaysBadge" class="form-total-badge" aria-live="polite"></div>
               <div id="formAllocationHint" class="form-hint">잔여: -</div>
               <button id="addBtn" class="btn-add" style="width:100%;">등록하기</button>
             </div>
@@ -3642,13 +3676,15 @@ body {
         <button class="btn-close" onclick="window.vacationApp.closeDayModal()" aria-label="닫기"><span data-icon="close"></span></button>
       </div>
 
-      <div class="setting-group" style="padding:14px; margin-bottom:16px;">
+      <!-- 44차 — 베이지 판(setting-group)으로 한 번 더 감싸 카드 속 카드로 보였다.
+           휴가 카드·약속 카드가 각자 배경을 가지므로 판은 걷었다. -->
+      <div class="day-info-group">
         <div id="dayLeaveInfo" class="day-leave-info" style="display:none;"></div>
         <!-- 휴가 날에만 나타나는 점심·저녁 약속 두 칸 (36차 카드형) -->
         <div id="daySlotsBlock" class="day-slots" style="display:none;">
           <div class="day-slots-head">
             <span class="day-block-head">점심·저녁 약속</span>
-            <button type="button" class="day-slots-all" onclick="window.vacationApp.openLeaveSlotsForDay()">휴가 전체<span data-icon="chevron-right" data-icon-class="ico"></span></button>
+            <button type="button" class="day-slots-all" onclick="window.vacationApp.openLeaveSlotsForDay()">약속 전체<span data-icon="chevron-right" data-icon-class="ico"></span></button>
           </div>
           <div class="slot-card" id="slotCard-lunch">
             <div class="slot-card-head">
@@ -3707,7 +3743,7 @@ body {
         <button class="btn-close" onclick="window.vacationApp.closeLeaveSheet()" aria-label="닫기"><span data-icon="close"></span></button>
       </div>
       <div id="leaveSheetBody" class="leave-sheet-body"></div>
-      <button id="leaveSheetSlots" type="button" class="leave-sheet-slots" style="display:none;" onclick="window.vacationApp.openLeaveSlotsFromSheet()">점심·저녁 약속 보기</button>
+      <button id="leaveSheetSlots" type="button" class="leave-sheet-slots" style="display:none;" onclick="window.vacationApp.openLeaveSlotsFromSheet()">날짜별 약속 보기</button>
       <div class="leave-sheet-actions">
         <button class="btn-add" style="flex:1;" onclick="window.vacationApp.editLeaveFromSheet()">수정</button>
         <button class="btn-sub btn-quiet-danger" style="flex:1;" onclick="window.vacationApp.deleteLeaveFromSheet()">삭제</button>
@@ -7809,7 +7845,7 @@ class DexUI {
     return `<div class="dex-hero-links">
       <button type="button" onclick="window.vacationApp.openMilestoneCard()">기념일 카드<small>${esc(ms ? ms.title : '진급·기념일')}</small></button>
       <button type="button" class="${open ? '' : 'is-locked'}" onclick="window.vacationApp.openDischargeCard()"
-        ${open ? '' : 'aria-label="전역 카드 · 잠김"'}>전역 카드<small>${open ? esc(dot(this.schedule.dischargeDate)) : `D-${Math.max(0, this.schedule.dischargeDay - st.dayIndex)}`}</small></button>
+        ${open ? '' : 'aria-label="전역 카드 · 잠김"'}>전역 카드<small>${open ? esc(dot(this.schedule.dischargeDate)) : `D-${Math.max(0, this.schedule.dischargeDay - st.dayIndex)}`}</small>${open ? '' : `<span class="lock-ico" aria-hidden="true">${Icon.svg('lock')}</span>`}</button>
     </div>`;
   }
 
@@ -12658,9 +12694,9 @@ const CalendarScreen = {
       if (dateStr < enlistStr || dateStr > dischargeStr) day.classList.add('is-out');
       if ((app.leaves || []).some(l => dateStr >= l.start && dateStr <= l.end)) {
         day.classList.add(dateStr < todayStr ? 'is-leave-past' : 'is-leave');
-      } else if (app.outings[dateStr]) {
-        day.classList.add('is-outing');
       }
+      // 44차 — 연간 히트맵에서 외출·면회는 표식하지 않는다. 칸이 작아 휴가 색과 구분되지 않고,
+      // 복무 밖 링과 같은 모양으로 보여 뜻이 뒤바뀌었다. 외출은 달력 월 보기가 이미 맡는다.
       grid.appendChild(day);
     }
     // 달마다 높이를 같게 — 5주짜리 달과 6주짜리 달이 섞이면 히트맵 줄이 들쭉날쭉해진다
@@ -12689,12 +12725,24 @@ const CalendarScreen = {
     // 오늘로 돌아오는 길 — 보고 있는 달이 이번 달이 아닐 때만 나타난다(늘 있는 버튼은 소음이다)
     const todayBtn = onThisMonth ? ''
       : `<button type="button" class="cal-today-btn" onclick="window.vacationApp.calToday()">오늘</button>`;
-    nav.innerHTML = `
-      <div class="cal-nav-month">
+    // 44차 — 연간 보기에서는 월 이름과 월 이동 화살표가 의미를 잃는다(전 복무가 한 화면에 있다).
+    //         '복무 전체'로 바꾸고 화살표를 감춘다.
+    let monthNav;
+    if (this.expanded) {
+      const tl = this.app.profile ? getAppTimeline(this.app.profile) : null;
+      const span = tl ? `${formatDate(tl.enlistDate).slice(0, 7).replace('-', '.')} – ${formatDate(tl.dischargeDate).slice(0, 7).replace('-', '.')}` : '';
+      monthNav = `<div class="cal-nav-month">
+        <div class="cal-nav-label" aria-live="polite">복무 전체<span class="cal-nav-span">${span}</span></div>
+      </div>`;
+    } else {
+      monthNav = `<div class="cal-nav-month">
         <button type="button" class="cal-nav-btn" aria-label="이전 달" ${idx <= 0 ? 'disabled' : ''} onclick="window.vacationApp.calMove(-1)">${APP_ICONS.left}</button>
         <div class="cal-nav-label" aria-live="polite">${v.y}년 ${v.m + 1}월</div>
         <button type="button" class="cal-nav-btn" aria-label="다음 달" ${idx >= all.length - 1 ? 'disabled' : ''} onclick="window.vacationApp.calMove(1)">${APP_ICONS.right}</button>
-      </div>
+      </div>`;
+    }
+    nav.innerHTML = `
+      ${monthNav}
       <div class="cal-nav-right">
         ${todayBtn}
         <div class="cal-segment" role="group" aria-label="보기 방식">
@@ -13123,16 +13171,17 @@ class OnboardingWizard {
         </div>
       ` : `
         <div class="setting-group">
-          <div class="setting-desc">${escapeHtml(branch.shortName)}은(는) 크루제 교대근무가 없어요. 목표 휴가만 정하면 준비가 끝나요.</div>
+          <div class="setting-desc">${escapeHtml(branch.shortName)}은(는) 크루제 교대근무가 없어요. 받을 휴가만 확인하면 준비가 끝나요.</div>
         </div>
       `}
 
       <div class="setting-group">
         <div class="setting-row">
-          <label class="setting-label" for="onboardingExpectedInput">목표 휴가 (일)</label>
+          <label class="setting-label" for="onboardingExpectedInput">받을 휴가 (일)</label>
           <input type="number" id="onboardingExpectedInput" class="setting-input" value="${this.data.expectedTotal}" min="20" max="150" inputmode="numeric" />
         </div>
-        <div class="setting-desc">전역까지 받을 휴가 목표예요</div>
+        <!-- 44차 — '목표 휴가'는 처음 보는 사람에게 숙제처럼 읽혔다. 기본값(군별 기준)을 그대로 두면 된다는 것을 밝힌다. -->
+        <div class="setting-desc">전역까지 받을 휴가예요. 모르면 그대로 두세요</div>
       </div>
     `;
   }
@@ -13164,7 +13213,7 @@ class OnboardingWizard {
         <div class="summary-row"><span>수료일</span><strong>${dot(this.data.gradDate)}</strong></div>
         <div class="summary-row"><span>일병 진급</span><strong>${dot(formatDate(timeline.pfcDate))}</strong></div>
         <div class="summary-row"><span>전역일</span><strong class="is-accent">${dot(formatDate(timeline.dischargeDate))}</strong></div>
-        <div class="summary-row"><span>목표 휴가</span><strong>${Number(this.data.expectedTotal) || 0}일</strong></div>
+        <div class="summary-row"><span>받을 휴가</span><strong>${Number(this.data.expectedTotal) || 0}일</strong></div>
         ${branch.hasOutingAccrual
           ? `<div class="summary-row"><span>크루제</span><strong>${crewOn ? `사용 · ${dot(this.data.crewStartDate || this.data.gradDate)}부터` : '사용 안 함'}</strong></div>`
           : ''}
@@ -14416,6 +14465,8 @@ const SlotUI = {
       <div class="slots-when">
         <span class="slots-range">${slotRangeLabel(leave)}</span>
         <span class="slots-dot" aria-hidden="true">·</span>
+        <!-- 44차 — 연필 아이콘만으로는 값이 '어디서 온 글자인지' 알 수 없었다. 칸 이름을 글자로 붙인다. -->
+        <span class="slots-place-label">만날 곳</span>
         <span class="slots-place-mark" aria-hidden="true">${slotIcon('edit')}</span>
         <input type="text" class="slots-place" id="slotsPlace" maxlength="${MEET_PLACE_MAX}" autocomplete="off"
           value="${escapeHtml(this.place(leave.id))}" placeholder="만날 곳" aria-label="만날 곳">
@@ -15094,26 +15145,8 @@ class VacationApp {
     // '영내 복무'는 병사에게 대부분의 날을 말하는 당연한 라벨이었다(사용자 지시 2026-11-28).
     // 휴가·외출 중이라는 사실은 바로 아래 '다음 일정' 카드가 이미 첫 줄에서 말하므로 중복이었다.
 
-    // ── 이번 달 요약 — 다음 일정만으로는 안 보이는 '이번 달의 밀도' ──
-    const monthEl = document.getElementById('homeMonthSummary');
-    if (monthEl) {
-      const ym = todayStr.slice(0, 7);
-      const [my, mm] = ym.split('-').map(Number);
-      const monthStart = `${ym}-01`;
-      const monthEnd = `${ym}-${String(new Date(my, mm, 0).getDate()).padStart(2, '0')}`;
-      let monthLeaveDays = 0;
-      (this.leaves || []).forEach((lv) => {
-        if (!lv.start || !lv.end) return;
-        const a = lv.start > monthStart ? lv.start : monthStart;
-        const b = lv.end < monthEnd ? lv.end : monthEnd;
-        if (a > b) return;
-        monthLeaveDays += getDaysDiff(a, b);
-      });
-      const monthOutings = Object.keys(this.outings || {}).filter(d => String(d).slice(0, 7) === ym).length;
-      const hasMonth = monthLeaveDays > 0 || monthOutings > 0;
-      monthEl.innerText = hasMonth ? `${mm}월 휴가 ${monthLeaveDays}일 · 외출 ${monthOutings}회` : '';
-      monthEl.style.display = hasMonth ? '' : 'none';
-    }
+    // ── 이번 달 요약 — 44차에 걷었다. 바로 아래 두 줄이 같은 내용을 말했고,
+    // 그 숫자가 '이번 달 전체'인지 '남은 것'인지 알 수 없었다(처음 보는 친구 기준).
     const nextLeaveEl = document.getElementById('gridNextLeave');
     const nextLeaveMeta = document.getElementById('nextLeaveMeta');
 
@@ -15754,14 +15787,10 @@ class VacationApp {
       tr.dataset.seg = seg;
       if (seg !== this.leaveSegment) tr.classList.add('is-off');
 
-      let statusHtml;
-      if (isOngoing) {
-        statusHtml = `<span class="status-badge status-ongoing">휴가 중</span>`;
-      } else if (isCompleted) {
-        statusHtml = `<span class="status-badge status-used">다녀옴</span>`;
-      } else {
-        statusHtml = `<span class="status-badge status-scheduled">예정</span>`;
-      }
+      // 44차 — '예정 / 다녀옴'은 목록 위 세그먼트가 이미 말한다. 당연한 상태 라벨을 걷우고,
+      // 지금 휴가 중이라는 사실만 남긴다(그건 목록 밖에서도 알아야 할 상태다).
+      let statusHtml = '';
+      if (isOngoing) statusHtml = `<span class="status-badge status-ongoing">휴가 중</span>`;
 
       const typeLabel = (kind, days) => `${escapeHtml(kindLabel(kind))} ${Number(days) || 0}일`;
       const typesStr = item.types
@@ -15797,18 +15826,16 @@ class VacationApp {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     const n = this.leaveSegment === 'past' ? pastN : upcomingN;
-    const count = document.getElementById('leaveCount');
-    if (count) count.innerText = n ? `${n}건` : '';
 
     const empty = document.getElementById('leaveEmpty');
     if (empty) {
       const show = (upcomingN + pastN) > 0 && n === 0;
       empty.style.display = show ? 'block' : 'none';
       if (show) {
+        // 44차 — 목록 바로 아래에 '휴가 등록' 버튼이 늘 있다. 빈 상태에서 단추를 또 두면 같은 일을 두 번 권한다.
         empty.innerHTML = (this.leaveSegment === 'past'
           ? '다녀온 휴가가 아직 없어요'
-          : '예정된 휴가가 없어요')
-          + '<div><button class="btn-add empty-cta" type="button" onclick="window.vacationApp.startNewLeave()">휴가 등록</button></div>';
+          : '예정된 휴가가 없어요');
       }
     }
   }
@@ -16034,6 +16061,7 @@ class VacationApp {
   /** 헤더의 '+ 휴가' / 휴가 탭 FAB — 빈 폼으로 연다 */
   startNewLeave() {
     if (this.editingLeaveId) this.exitEditMode();
+    this._formDaysTouched = false;
     this.openFormCard();
   }
 
@@ -16066,7 +16094,10 @@ class VacationApp {
     this.leaveSheetId = id;
     const title = document.getElementById('leaveSheetTitle');
     const body = document.getElementById('leaveSheetBody');
-    if (title) title.innerText = '휴가';
+    // 44차 — 목록에서는 '겨울 휴가'였는데 시트 제목은 '휴가'이고 그 이름이 메모 칽에 숨어 있었다.
+    //         적어 둔 이름을 제목으로 올리고, 같은 일수를 두 번 쓰던 '일수' 행은 기간 행에 합쳤다.
+    const name = (lv.memo && lv.memo.trim()) ? lv.memo.trim() : '휴가';
+    if (title) title.innerText = name;
     if (body) {
       const days = getDaysDiff(lv.start, lv.end);
       const d1 = lv.start.replace(/-/g, '.');
@@ -16075,10 +16106,8 @@ class VacationApp {
         ? lv.types.map(t => `${escapeHtml(kindLabel(t.kind))} ${Number(t.days) || 0}일`).join(' · ')
         : (lv.kind ? `${escapeHtml(kindLabel(lv.kind))} ${lv.days}일` : '');
       body.innerHTML = `
-        <dl class="leave-sheet-row"><dt>기간</dt><dd>${d1} – ${d2}</dd></dl>
-        <dl class="leave-sheet-row"><dt>일수</dt><dd>${days}일</dd></dl>
-        <dl class="leave-sheet-row"><dt>종류</dt><dd>${typesStr}</dd></dl>
-        ${lv.memo ? `<dl class="leave-sheet-row"><dt>메모</dt><dd>${escapeHtml(lv.memo)}</dd></dl>` : ''}`;
+        <dl class="leave-sheet-row"><dt>기간</dt><dd>${d1} – ${d2}<span class="leave-sheet-days">${days}일</span></dd></dl>
+        <dl class="leave-sheet-row"><dt>종류</dt><dd>${typesStr}</dd></dl>`;
     }
     // 개인용에서만 — 이 휴가 기간의 점심·저녁 유무 요약으로 가는 문
     const slotsBtn = document.getElementById('leaveSheetSlots');
@@ -16179,6 +16208,9 @@ class VacationApp {
     const currentType = this.outings[dateStr] || null;
     const statusEl = document.getElementById('outingStatusText');
     if (statusEl) {
+      // 44차 — '관리 화면 같은 문구'라는 지적이 있었지만, 이 줄은 부대 규정(월 2회·분기 1회)을 알려 주는
+      // 유일한 자리이고, 다 쓴 뒤에도 왜 더 등록할 수 없는지 이 줄이 설명한다. 단위를 한 번만 읽어도 되도록 둔다.
+      statusEl.style.display = '';
       statusEl.innerHTML = `이번 달 외출 ${pCount}/2회 · 이번 분기 면회 ${mUsed ? 1 : 0}/1회`;
     }
     // 지금 선택된 종류을 버튼 색으로 보여준다
@@ -16210,8 +16242,9 @@ class VacationApp {
       listEl.appendChild(div);
     });
 
+    // 44차 — '메모 없음'은 빈 화면을 굳이 말로 채우던 줄이었다. 칸만 남기고 지운다.
     if (!this.outings[this.activeModalDate] && items.length === 0) {
-      listEl.innerHTML += '<p style="font-size:0.82rem; opacity:0.7; text-align:center; padding:8px;">메모 없음</p>';
+      listEl.innerHTML = '';
     }
   }
 
@@ -17157,6 +17190,25 @@ class VacationApp {
       const diff = getDaysDiff(s, e);
       badge.innerText = diff > 0 ? `총 ${diff}일` : '날짜 오류';
       badge.className = diff > 0 ? 'form-total-badge is-accent' : 'form-total-badge is-danger';
+      // 44차 — 날짜를 고르면 그 기간이 바로 종수·일수에 들어간다.
+      // 기간 5일인데 일수 1일로 둔 채 '등록'을 누르면 왜 안 되는지 알기 어려웠다.
+      // 사용자가 일수를 직접 만진 뒤에는 덮어쓰지 않는다.
+      if (diff > 0 && !this._formDaysTouched) {
+        // 한 박자 뒤에 — 날짜 입력에서 빠져나오며 일수 칸으로 바로 포커스가 옮겨 가는 경우
+        // (그 칸을 만지려는 참이다)에는 덮어쓰지 않는다.
+        setTimeout(() => {
+          if (this._formDaysTouched) return;
+          const container = document.getElementById('leaveTypeContainer');
+          const rows = container ? [...container.querySelectorAll('.leave-type-row')] : [];
+          if (rows.length !== 1) return;
+          const inp = rows[0].querySelector('.type-days');
+          if (!inp || document.activeElement === inp) return;
+          if (Number(inp.value) !== diff) {
+            inp.value = String(diff);
+            this.updateFormAllocationHint();
+          }
+        }, 0);
+      }
     } else {
       badge.innerText = '';
       badge.className = 'form-total-badge';
@@ -17194,7 +17246,14 @@ class VacationApp {
       </div>
       <button class="btn-row-del" onclick="window.vacationApp.removeLeaveTypeRow(this)" aria-label="종류 삭제" data-haptic="none">${APP_ICONS.close}</button>
     `;
-    row.querySelector('.type-days').addEventListener('input', () => this.updateFormAllocationHint());
+    row.querySelector('.type-days').addEventListener('input', () => {
+      // 44차 — 사용자가 일수를 직접 만졌으면 날짜에 맞춰 덮어쓰지 않는다(분할 배분·부분 사용을 지키기 위해)
+      this._formDaysTouched = true;
+      this.updateFormAllocationHint();
+    });
+    row.querySelectorAll('.step-btn').forEach((b) => {
+      b.addEventListener('click', () => { this._formDaysTouched = true; });
+    });
     if (window.Icon) Icon.hydrate(row);
     return row;
   }
@@ -17225,7 +17284,13 @@ class VacationApp {
       crewStartDate: this.profile.crewStartDate
     });
     const left = k => Math.max(0, (stats.earnedByType[k] || 0) - (stats.usedByType[k] || 0) - (stats.schedByType[k] || 0));
-    hint.innerText = `잔여: 연가 ${left('연가')}일 · 성과외박 ${left('성과제')}일 · 포상 ${left('포상')}일 · 위로 ${left('위로')}일`;
+    // 44차 — 타군에는 성과외박이 없다. '성과외박 0일'을 보여 주면 왜 0인지 모를 규칙처럼 읽힌다.
+    const branch = MILITARY_BRANCHES[this.profile.branchId] || MILITARY_BRANCHES.air_force;
+    const parts = [`연가 ${left('연가')}일`];
+    if (branch.hasOutingAccrual) parts.push(`성과외박 ${left('성과제')}일`);
+    parts.push(`포상 ${left('포상')}일`);
+    if (this.profile.isCrewMode || (stats.earnedByType['위로'] || 0) > 0) parts.push(`위로 ${left('위로')}일`);
+    hint.innerText = `잔여: ${parts.join(' · ')}`;
   }
 
   /* ===== 휴가 수정 모드 ===== */
@@ -17233,6 +17298,8 @@ class VacationApp {
     const lv = (this.leaves || []).find(l => l.id === id);
     if (!lv) return;
     this.editingLeaveId = id;
+    // 저장된 배분(연가 3일 + 포상 2일 같은)을 날짜에 맞춰 덮어쓰지 않는다
+    this._formDaysTouched = true;
 
     const card = document.getElementById('formCard');
     if (card) card.classList.add('open');
@@ -17281,6 +17348,7 @@ class VacationApp {
 
   exitEditMode() {
     this.editingLeaveId = null;
+    this._formDaysTouched = false;
     const addBtn = document.getElementById('addBtn');
     if (addBtn) addBtn.innerText = '등록하기';
     const cancelBtn = document.getElementById('cancelEditBtn');
