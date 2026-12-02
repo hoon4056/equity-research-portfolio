@@ -936,5 +936,19 @@
     "kospi_drawdown_pct": -25.37,
     "price_source": "krx",
     "crosscheck_status": "confirmed"
+  },
+  {
+    "date": "2026-12-02",
+    "glovis_price": 207500.0,
+    "kospi_index": 5348.86,
+    "glovis_rebased": 100.0,
+    "kospi_rebased": 78.43,
+    "glovis_ret_pct": 0.0,
+    "kospi_ret_pct": -21.57,
+    "alpha_pct": 21.57,
+    "glovis_drawdown_pct": -1.89,
+    "kospi_drawdown_pct": -24.46,
+    "price_source": "krx",
+    "crosscheck_status": "krx_priority"
   }
 ]
