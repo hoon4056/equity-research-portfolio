@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-10",
+  "fund": "ROKAF Military Service Track Record Fund",
+  "inputs": {
+    "benchmark_entry_index": 6820.02,
+    "crosscheck_status": "krx_priority",
+    "entry_price": 207500.0,
+    "glovis_price": 221000.0,
+    "kospi_index": 5351.09,
+    "price_source": "krx",
+    "verified_at": null
+  },
+  "phase": "Phase 3",
+  "policy": {
+    "stop_loss_price": 170000,
+    "stop_margin_pct": 30.0,
+    "target_price": 280000,
+    "upside_left_pct": 26.7
+  },
+  "recomputed": {
+    "alpha_pct": 28.04,
+    "glovis_drawdown_pct": -0.45,
+    "glovis_rebased": 106.51,
+    "glovis_ret_pct": 6.51,
+    "kospi_drawdown_pct": -24.43,
+    "kospi_rebased": 78.46,
+    "kospi_ret_pct": -21.54
+  },
+  "schema": "rokaftf.snapshot/1",
+  "seal": {
+    "mode": "daily"
+  },
+  "seq": 70,
+  "stored": {
+    "alpha_pct": 28.04,
+    "glovis_drawdown_pct": -0.45,
+    "glovis_rebased": 106.51,
+    "glovis_ret_pct": 6.51,
+    "kospi_drawdown_pct": -24.43,
+    "kospi_rebased": 78.46,
+    "kospi_ret_pct": -21.54
+  }
+}
