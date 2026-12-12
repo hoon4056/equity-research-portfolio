@@ -163,6 +163,7 @@ def summary(g: dict) -> dict:
         "strategy_version": cfg["strategy_version"],
         "manager": "이동훈",
         "inception": cfg["inception_date"],
+        "initial_capital": float(cfg["initial_capital"]),
         "as_of": h["date"],
         "price_date": h["price_date"],
         "nav": float(h["nav"]),
@@ -214,7 +215,7 @@ def factsheet(s: dict) -> str:
     a("")
     a(f"- 운용: {s['manager']} · 전략: **{s['strategy']}** ({s['strategy_version']})")
     a(f"- 기준일: **{s['as_of']}** (시세 {s['price_date']}) · 최초 설정 {s['inception']}")
-    a(f"- 원금: 2,500,000원 단일 북 · 벤치마크: {s['bench']['name']} · 1R: {s['r_krw']:,}원")
+    a(f"- 원금: {money(s['initial_capital'])}원 단일 북 · 벤치마크: {s['bench']['name']} · 1R: {s['r_krw']:,}원")
     a("- 성격: **실전 계좌**. 모의·페이퍼 성과를 섞지 않는다.")
     a("")
     a("## 1. 국면 게이트")
@@ -260,6 +261,8 @@ def factsheet(s: dict) -> str:
     a(f"- 마지막 스냅샷: `audit/snapshots/{s['seal']['date']}.json`")
     a(f"- SHA-256: `{s['seal']['sha256']}`")
     a(f"- OpenTimestamps: {s['seal']['ots']}")
+    a("- 기준선 정정: 2026-12-13 원금 2,500,000원(임시) → 2,495,760원(M-STOCK 주문가능금액 실측). "
+      "이전 봉인본·OTS 증명은 `audit/superseded/2026-12-12-baseline-2500000/` 에 그대로 보존.")
     a(f"- 검증: `{s['verify_cmd']}` — 체결 원장에서 NAV를 다시 계산해 정산·화면·봉인과 대조한다.")
     a("")
     a(f"_생성 {s['generated_at']} · 이 문서는 정산이 자동 갱신한다._")
@@ -435,7 +438,7 @@ def index_html(s: dict) -> str:
       <h1>{html.escape(s['project'])}</h1>
       {badge}
     </div>
-    <p class="hd-sub">{s['manager']} · {html.escape(s['strategy'])} · 2,500,000원</p>
+    <p class="hd-sub">{s['manager']} · {html.escape(s['strategy'])} · {money(s['initial_capital'])}원</p>
   </header>
 
   <section class="{gate_class}">

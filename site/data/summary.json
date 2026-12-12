@@ -5,10 +5,11 @@
   "strategy_version": "ROUND4 v1.0 동결 (2026-12-12)",
   "manager": "이동훈",
   "inception": "2026-12-12",
+  "initial_capital": 2495760.0,
   "as_of": "2026-12-12",
   "price_date": "2026-12-11",
-  "nav": 2500000.0,
-  "cash": 2500000.0,
+  "nav": 2495760.0,
+  "cash": 2495760.0,
   "cash_pct": 100.0,
   "day_ret": 0.0,
   "twr": 0.0,
@@ -29,8 +30,8 @@
   "position_count": 0,
   "max_positions": 3,
   "open_risk_r": 0.0,
-  "r_krw": 25000,
-  "r_rule": "첫 20거래는 원금의 1%(25,000원), 이후 2%(50,000원). 완결된 왕복 거래 수 기준.",
+  "r_krw": 24958,
+  "r_rule": "첫 20왕복은 원금 2,495,760원의 1%(24,958원), 이후 2%(49,915원). 완결된 왕복 거래 수 기준.",
   "closed_trades": 0,
   "win_rate": null,
   "avg_r": null,
@@ -79,16 +80,13 @@
   ],
   "seal": {
     "date": "2026-12-12",
-    "sha256": "316c5c06cd08fec1d0b0db9731e462c9f368f3d3df1c82f9c4acb3e2d2bd4799",
+    "sha256": "b5b271f1ab8174b17944fbb4373d6d7f48c4ba4c1250fe5e84642dc9dc4910e2",
     "status": "stamped",
-    "ots": "블록 979,792",
-    "blocks": [
-      979792,
-      979795
-    ],
-    "sealed_at": "2026-12-12T17:05:59+09:00"
+    "ots": "접수 (블록 대기)",
+    "blocks": [],
+    "sealed_at": "2026-12-13T08:22:22+09:00"
   },
   "settle_time": "23:00",
-  "generated_at": "2026-12-12T23:02:30+09:00",
+  "generated_at": "2026-12-13T08:22:26+09:00",
   "verify_cmd": "python3 verify.py"
 }

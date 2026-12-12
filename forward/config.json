@@ -6,7 +6,8 @@
   "strategy_version": "ROUND4 v1.0 동결 (2026-12-12)",
   "market": "KR",
   "currency": "KRW",
-  "initial_capital": 2500000,
+  "initial_capital": 2495760,
+  "initial_capital_note": "2026-12-13 08:19 KST 사용자 M-STOCK 주문가능금액 실측치(KRX). 2026-12-12 개시 시의 임시값 2,500,000원을 정정 — 이전 봉인본은 audit/superseded/2026-12-12-baseline-2500000/ 에 보존.",
   "inception_date": "2026-12-12",
   "benchmark": {
     "symbol": "KOSPI",
@@ -18,9 +19,9 @@
   "r_rule": {
     "risk_pct_of_nav": 0.01,
     "first_n_round_trips": 20,
-    "first_r_krw": 25000,
-    "then_r_krw": 50000,
-    "note": "첫 20거래는 원금의 1%(25,000원), 이후 2%(50,000원). 완결된 왕복 거래 수 기준."
+    "first_r_krw": 24958,
+    "then_r_krw": 49915,
+    "note": "첫 20왕복은 원금 2,495,760원의 1%(24,958원), 이후 2%(49,915원). 완결된 왕복 거래 수 기준."
   },
   "gate": {
     "type": "close_above_ma",

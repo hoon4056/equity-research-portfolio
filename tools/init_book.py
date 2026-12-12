@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""북 초기화 — 2026-12-12 기준선(현금 250만 원 100%, 게이트 CLOSED)과 최초 판단 기록을 만든다.
+"""북 초기화 — 2026-12-12 기준선(현금 100%, 게이트 CLOSED)과 최초 판단 기록을 만든다.
 
     python3 tools/init_book.py            # forward/ 파일이 없을 때만
     python3 tools/init_book.py --force    # 기존 기록을 지우고 다시(개발용, 공개 이력에는 쓰지 말 것)
@@ -37,7 +37,7 @@ def seed(force: bool = False) -> dict:
         "book_krw": cfg["initial_capital"], "r_krw": cfg["r_rule"]["first_r_krw"],
         "gate": gate["state"],
         "note": ("모의펀드(현대글로비스 단일종목) 기록을 archive/mock-fund-2026-12 로 보존하고, "
-                 "E6 리더 눌림 지속(국내) 실전 단기 스윙 북으로 전환. 첫 20거래 1R=25,000원(1%)."),
+                 f"E6 리더 눌림 지속(국내) 실전 단기 스윙 북으로 전환. 첫 20왕복 1R={int(cfg['r_rule']['first_r_krw']):,}원(1%)."),
     })
     journal.append(j0)
     cands = [{"symbol": s["symbol"], "name": s["name"], "close": s["close"], "atr": s["atr"],

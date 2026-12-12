@@ -5,10 +5,10 @@
     "ret": 0.0,
     "symbol": "KOSPI"
   },
-  "cash": 2500000.0,
+  "cash": 2495760.0,
   "counts": {
     "history": 1,
-    "journal": 2,
+    "journal": 3,
     "orders": 0,
     "signals": 3,
     "trades": 0
@@ -17,7 +17,7 @@
   "day_ret": 0.0,
   "engine": {
     "book_sha256": "6257a2d24479573745f19c2a60761aecd6a672cc5771871b0fd3abbc3a9d89eb",
-    "config_sha256": "25fa3af55abde3031c58d868f8115eae8c8bc9fafb82e17241a7546be5b0f7c9",
+    "config_sha256": "fa4fbec59aa09e1ee8c2619c702ccca4c17ecaa68b2add8bb686419eb61bb186",
     "market_sha256": "a92c5e2def5b5efa7b53b77c811ad417c900b0f582737940742530e8b23ed213",
     "settle_sha256": "d3d582848bbfd64b4ee3fbf574d7898ccd915775adac886043659f503d409c53"
   },
@@ -32,11 +32,11 @@
     "state": "CLOSED"
   },
   "heads": {
-    "history": "d30c252ee58d9f9fe217e21fcd6ec183495309adc921c452d6819766f68c09f6",
-    "journal": "5b0c91c8a6171b119386ba2cd2ba5aa61b8be7570065886feb5e5a3185233ead",
+    "history": "1a749a7eaf9cbca245366507bcedf192dd6b957409adad343ac150184b022a5a",
+    "journal": "2fba789d020292226e3ea0a31cd54ee60ce1df5acdc408ee300b6cd805b7f4c0",
     "trades": "GENESIS"
   },
-  "nav": 2500000.0,
+  "nav": 2495760.0,
   "open_risk_r": 0.0,
   "ots": null,
   "positions": [],
