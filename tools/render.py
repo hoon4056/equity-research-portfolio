@@ -59,6 +59,17 @@ def dlabel(d: str) -> str:
         return d
 
 
+def tlabel(iso: str | None) -> str:
+    """2026-12-12T16:52:03+09:00 → 12-12 16:52"""
+    if not iso or "T" not in iso:
+        return ""
+    try:
+        d, t = iso.split("T")
+        return f"{d[5:]} {t[:5]}"
+    except Exception:
+        return ""
+
+
 # ------------------------------------------------------------------ 지표
 def metrics(history: list[dict], closed: list[dict]) -> dict:
     n = len(closed)
@@ -406,6 +417,7 @@ def index_html(s: dict) -> str:
     {sparkline(s['series'])}
     <div class="legend"><span class="lg">E6</span><span class="lg ks">코스피</span>
       <span class="right">초과 {pct(s['alpha'])}p</span></div>
+    {'' if len(s['series']) > 1 else '<p class="foot-note">첫 거래가 생기면 두 선이 갈라집니다.</p>'}
   </section>
 
   <section class="card">
@@ -426,7 +438,7 @@ def index_html(s: dict) -> str:
   </section>
 
   <section class="card">
-    <div class="card-hd"><h2>기록</h2><span class="tiny">{s['as_of']} {s['settle_time']}</span></div>
+    <div class="card-hd"><h2>기록</h2><span class="tiny">{tlabel(s['seal']['sealed_at']) or s['as_of']}</span></div>
     <dl>
       <div><dt>스냅샷</dt><dd class="mono">{html.escape((s['seal']['sha256'] or '')[:16])}</dd></div>
       <div><dt>비트코인</dt><dd>{html.escape(s['seal']['ots'])}</dd></div>
