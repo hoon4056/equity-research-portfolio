@@ -21,13 +21,16 @@ h1{font-size:1.22rem;font-weight:800;letter-spacing:-.02em}
 color:var(--green);background:var(--green-bg);border:1px solid rgba(0,229,153,.28);
 padding:3px 9px;border-radius:999px}
 .live i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.live.wait{color:var(--amber);background:var(--amber-bg);border-color:rgba(255,176,32,.28)}
+.live.wait i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
 .hd-sub{font-size:.78rem;color:var(--muted);margin-top:6px}
 .card,.gate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .gate{position:relative;overflow:hidden}
 .gate::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--amber)}
 .gate.open::before{background:var(--green)}
 .gate-row{display:flex;align-items:center;gap:9px}
-.gate-title{font-size:.95rem;font-weight:700}
+.gate-kicker{display:flex;align-items:center;gap:9px;font-size:.74rem;color:var(--muted)}
+h2.gate-title{margin-top:10px;font-size:1.34rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
 .dot{width:11px;height:11px;border-radius:50%;background:var(--amber);
 box-shadow:0 0 0 4px var(--amber-bg)}
 .gate.open .dot{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
@@ -37,7 +40,7 @@ color:var(--muted)}
 .gate-line span{font-family:var(--mono)}
 .gate-line em{font-style:normal;font-family:var(--mono);color:var(--amber);font-weight:700}
 .gate.open .gate-line em{color:var(--green)}
-.gate-note{margin-top:9px;font-size:.76rem;color:var(--dim);line-height:1.5}
+.gate-note{margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.55}
 .card-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
 h2{font-size:.82rem;font-weight:700;letter-spacing:.02em;color:var(--text)}
 .tiny{font-size:.7rem;color:var(--dim);font-family:var(--mono)}
@@ -74,6 +77,12 @@ border-top:1px solid var(--line)}
 .wright{text-align:right}
 .wp{font-family:var(--mono);font-size:.84rem}
 .wr60{font-size:.7rem;font-family:var(--mono);color:var(--green);margin-top:1px}
+.wr60.mute{color:var(--dim)}
+.wrow .num{font-size:.95rem}
+details.rules summary{display:flex;justify-content:space-between;align-items:center;
+cursor:pointer;list-style:none;font-size:.82rem;font-weight:700}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules[open] summary{margin-bottom:12px}
 .foot-note{margin-top:10px;font-size:.7rem;color:var(--dim);line-height:1.5}
 footer{padding:6px 4px 0;font-size:.68rem;color:var(--dim);line-height:1.6;display:flex;
 flex-direction:column;gap:5px}
@@ -86,16 +95,17 @@ background:#0d1420;border:1px solid var(--line);color:var(--muted)}
   <header>
     <div class="hd-top">
       <h1>E6 스윙 북</h1>
-      <span class="live"><i></i>실전</span>
+      <span class="live wait"><i></i>실계좌 · 대기 중</span>
     </div>
     <p class="hd-sub">이동훈 · E6 리더 눌림 지속 (KR) · 2,500,000원</p>
   </header>
 
   <section class="gate">
-    <div class="gate-row"><span class="dot"></span><span class="gate-title">신규 매수 정지</span></div>
+    <p class="gate-kicker"><span class="dot"></span>게이트 닫힘 · 전액 현금 · 오늘 할 일 없음</p>
+    <h2 class="gate-title">오늘은 사지 않습니다</h2>
     <p class="gate-line"><b>5,064.32</b><span>200일선 6,513.20</span>
       <em>-22.2%</em></p>
-    <p class="gate-note">코스피가 200일선 아래라 오늘은 사지 않습니다. 지수가 200일선을 회복하면 다시 열리고, 매일 23:00에 자동으로 확인합니다.</p>
+    <p class="gate-note">코스피가 200일선 6,513.20을 회복할 때까지 전액 현금으로 기다립니다. 회복하면 그날 종가로 후보를 다시 뽑습니다.</p>
   </section>
 
   <section class="card">
@@ -115,18 +125,21 @@ background:#0d1420;border:1px solid var(--line);color:var(--muted)}
       <div><p class="lbl">보유</p><p class="num">0 / 3</p></div>
       <div><p class="lbl">오픈 리스크</p><p class="num">0.0R</p></div>
     </div>
+    <p class="foot-note">거래 0건 · 12-12 (토) 시작 — 첫 거래가 생기면 누적 곡선이 그려집니다.</p>
   </section>
 
-  <section class="card">
-    <div class="card-hd"><h2>누적 비교</h2><span class="tiny">12-12 (토) 시작</span></div>
-    <svg viewBox="0 0 340 76" class="spark" role="img" aria-label="누적 비교 시작점"><line x1="6" y1="38.0" x2="334" y2="38.0" class="sp-base"/><circle cx="10" cy="38.0" r="3.5" class="sp-e6"/></svg>
-    <div class="legend"><span class="lg">E6</span><span class="lg ks">코스피</span>
-      <span class="right">초과 +0.00%p</span></div>
-    <p class="foot-note">첫 거래가 생기면 두 선이 갈라집니다.</p>
-  </section>
+  
+  
 
   <section class="card">
-    <div class="card-hd"><h2>규칙</h2><span class="tiny">v1.0 동결</span></div>
+    <div class="card-hd"><h2>게이트가 열리면 다시 볼 후보</h2>
+      <span class="tiny">2026-12-11 종가</span></div>
+    <div class="wrow"><div><div class="wname">삼성E&amp;A</div><div class="wcode">028050</div></div><div class="wright"><div class="wp">65,600</div><div class="wr60 mute">60일 +30.7%</div></div></div><div class="wrow"><div><div class="wname">셀트리온</div><div class="wcode">068270</div></div><div class="wright"><div class="wp">218,500</div><div class="wr60 mute">60일 +23.4%</div></div></div><div class="wrow"><div><div class="wname">HMM</div><div class="wcode">011200</div></div><div class="wright"><div class="wp">23,900</div><div class="wr60 mute">60일 +13.3%</div></div></div>
+    <p class="foot-note">지금 이름은 실행 가치가 없습니다 — 게이트가 열린 날 종가로 다시 뽑습니다. 게이트가 열린 날 그 종가로 다시 계산합니다. 지금 사라는 뜻이 아닙니다.</p>
+  </section>
+
+  <details class="card rules">
+    <summary><span>규칙</span><span class="tiny">v1.0 동결 · 펼치기</span></summary>
     <dl>
       <div><dt>1R</dt><dd>25,000원 · 첫 20거래</dd></div>
       <div><dt>진입</dt><dd>60일 리더가 MA5 아래로 2일 눌림</dd></div>
@@ -134,13 +147,7 @@ background:#0d1420;border:1px solid var(--line);color:var(--muted)}
       <div><dt>한도</dt><dd>3종목 · 12거래일 · 1주 ≤ 계좌 25%</dd></div>
       <div><dt>국면</dt><dd>MA200 아래면 신규 0 · 보유 청산</dd></div>
     </dl>
-  </section>
-
-  <section class="card">
-    <div class="card-hd"><h2>게이트가 열리면</h2><span class="tiny">2026-12-11 종가</span></div>
-    <div class="wrow"><div><div class="wname">삼성E&amp;A</div><div class="wcode">028050</div></div><div class="wright"><div class="wp">65,600</div><div class="wr60">60일 +30.7%</div></div></div><div class="wrow"><div><div class="wname">셀트리온</div><div class="wcode">068270</div></div><div class="wright"><div class="wp">218,500</div><div class="wr60">60일 +23.4%</div></div></div><div class="wrow"><div><div class="wname">HMM</div><div class="wcode">011200</div></div><div class="wright"><div class="wp">23,900</div><div class="wr60">60일 +13.3%</div></div></div>
-    <p class="foot-note">게이트가 열린 날 그 종가로 다시 계산합니다. 지금 사라는 뜻이 아닙니다.</p>
-  </section>
+  </details>
 
   <section class="card">
     <div class="card-hd"><h2>기록</h2><span class="tiny">12-12 16:53</span></div>
