@@ -394,13 +394,12 @@ def index_html(s: dict) -> str:
         f'<div class="wright"><div class="wp">{money(w.get("close", 0))}</div>'
         f'<div class="{r60_cls}">60일 {float(w.get("r60", 0))*100:+.1f}%</div></div></div>'
         for w in s["watch"]) or '<p class="foot-note">오늘 조건에 맞는 종목이 없습니다.</p>'
-    watch_hint = ("게이트가 열린 날 그 종가로 다시 계산합니다. 지금 사라는 뜻이 아닙니다."
-                  if s["watch_source"] == "signal" and not open_ else
-                  ("조건 6/7에 근접한 관찰 목록입니다. 매수 신호가 아닙니다." if s["watch_source"] == "near"
-                   else "게이트가 열린 뒤에도 그날 종가로 다시 계산합니다."))
     if not open_:
-        watch_hint = ("지금 이름은 실행 가치가 없습니다 — 게이트가 열린 날 종가로 다시 뽑습니다. "
-                      + watch_hint)
+        watch_hint = "지금 이름은 실행 가치가 없습니다 — 게이트가 열린 날 종가로 다시 뽑습니다. 매수 신호가 아닙니다."
+    elif s["watch_source"] == "near":
+        watch_hint = "조건 6/7에 근접한 관찰 목록입니다. 매수 신호가 아닙니다."
+    else:
+        watch_hint = "종가 신호가 확인된 종목만 다음 거래일 지정가로 삽니다."
     slots = _slot_rows(s["positions"])
     deal = ("손절 −2×ATR · 목표 +3R · +1R 뒤 2.5×ATR 트레일" if s["position_count"] else
             "아직 거래 0건 — 게이트가 열린 뒤 첫 기록이 남습니다")
