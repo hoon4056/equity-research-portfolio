@@ -79,13 +79,13 @@
   ],
   "seal": {
     "date": "2026-12-12",
-    "sha256": "38de6b3d24ee699b3acfc6727efe1be6dda442df2d52e07ef3b4e3a1d58c9162",
+    "sha256": "1ce3a1e61b57fb2a2b9f2df875c3fb4921650b38fcdae0ae2f34cd510b120fc2",
     "status": "stamped",
     "ots": "접수 (블록 대기)",
     "blocks": [],
-    "sealed_at": "2026-12-12T16:53:04+09:00"
+    "sealed_at": "2026-12-12T17:03:31+09:00"
   },
   "settle_time": "23:00",
-  "generated_at": "2026-12-12T17:01:06+09:00",
+  "generated_at": "2026-12-12T17:03:37+09:00",
   "verify_cmd": "python3 verify.py"
 }
