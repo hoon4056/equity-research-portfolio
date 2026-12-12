@@ -19,7 +19,7 @@
     "book_sha256": "6257a2d24479573745f19c2a60761aecd6a672cc5771871b0fd3abbc3a9d89eb",
     "config_sha256": "25fa3af55abde3031c58d868f8115eae8c8bc9fafb82e17241a7546be5b0f7c9",
     "market_sha256": "a92c5e2def5b5efa7b53b77c811ad417c900b0f582737940742530e8b23ed213",
-    "settle_sha256": "b823f6df2fb9e05d5e775e9ac98583ccbd6aade4f602074aadec08c66cc45605"
+    "settle_sha256": "d3d582848bbfd64b4ee3fbf574d7898ccd915775adac886043659f503d409c53"
   },
   "files": {
     "data/idx/KOSPI.csv": "572f696a9a6ee50e34fac3f09620b1329badd40e392d4f2924097d371e352b63"

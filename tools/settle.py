@@ -102,9 +102,15 @@ def write_snapshot(snap: dict) -> tuple[dict, Path]:
     body = json.dumps(snap, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
-        if path.read_text(encoding="utf-8") != body:
-            raise SettleError(f"{path.name} 이 이미 봉인돼 있고 내용이 다르다 — 덮어쓰지 않는다")
-        return snap, path
+        # engine(코드 해시)는 봉인 후 코드가 바뀌면 달라진다 — 데이터가 같으면 재사용하고,
+        # 이미 찍힌 스냅샷은 다시 쓰지 않는다(그날의 코드 상태는 git 커밋으로 함께 남는다).
+        old = json.loads(path.read_text(encoding="utf-8"))
+        cmp_keys = {k for k in set(old) | set(snap) if k != "engine"}
+        diff = [k for k in cmp_keys if old.get(k) != snap.get(k)]
+        if diff:
+            raise SettleError(f"{path.name} 이 이미 봉인됐고 내용이 다르다({', '.join(sorted(diff))}) "
+                              f"— 덮어쓰지 않는다. 정정은 correction 레코드로 남겨라")
+        return old, path
     path.write_text(body, encoding="utf-8")
     return snap, path
 
@@ -340,7 +346,11 @@ def _git_push(date: str, nav, twr) -> str:
         subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
         msg = (f"feat(settle): {date} E6 스윙 북 정산 — NAV {float(nav):,.0f}원 "
                f"TWR {float(twr)*100:+.2f}% · 게이트·신호·봉인")
-        subprocess.run(["git", "commit", "-m", msg], cwd=repo, check=True,
+        ident = []
+        if not subprocess.run(["git", "config", "--get", "user.email"], cwd=repo,
+                              capture_output=True, text=True).stdout.strip():
+            ident = ["-c", "user.name=DongHoon Lee", "-c", "user.email=donghoonlee0205@gmail.com"]
+        subprocess.run(["git", *ident, "commit", "-m", msg], cwd=repo, check=True,
                        capture_output=True, text=True)
         r = subprocess.run(["git", "push", "origin", "main"], cwd=repo, check=True,
                            capture_output=True, text=True)
