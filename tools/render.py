@@ -422,7 +422,7 @@ def index_html(s: dict) -> str:
     <div class="legend"><span class="lg">E6</span><span class="lg ks">코스피</span>
       <span class="right">초과 {pct(s['alpha'])}p</span></div>
   </section>
-''' if len(s["series"]) > 1 else "")
+''' if len(s["series"]) > 1 and s["closed_trades"] else "")
     slots_card = (f'''  <section class="card">
     <div class="card-hd"><h2>보유</h2><span class="tiny">{s['position_count']}/{s['max_positions']}종목</span></div>
     {slots}
