@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-12T16:53:08+09:00",
+  "generated_at": "2026-12-12T17:03:37+09:00",
   "date": "2026-12-12",
   "price_date": "2026-12-11",
   "seq": 0,
   "snapshot": "audit/snapshots/2026-12-12.json",
-  "snapshot_sha256": "38de6b3d24ee699b3acfc6727efe1be6dda442df2d52e07ef3b4e3a1d58c9162",
+  "snapshot_sha256": "1ce3a1e61b57fb2a2b9f2df875c3fb4921650b38fcdae0ae2f34cd510b120fc2",
   "history_hash": "d30c252ee58d9f9fe217e21fcd6ec183495309adc921c452d6819766f68c09f6",
   "journal_hash": "5b0c91c8a6171b119386ba2cd2ba5aa61b8be7570065886feb5e5a3185233ead",
   "nav": 2500000.0,

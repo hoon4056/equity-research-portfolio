@@ -89,8 +89,8 @@ def build_snapshot(date: str, cfg: dict, history: list[dict], journal: list[dict
         "engine": {
             "config_sha256": C.file_sha256(C.CONFIG_PATH),
             "settle_sha256": C.file_sha256(C.ROOT / "tools" / "settle.py"),
-            "verify_sha256": C.file_sha256(C.ROOT / "verify.py"),
             "market_sha256": C.file_sha256(C.ROOT / "tools" / "market.py"),
+            "book_sha256": C.file_sha256(C.ROOT / "tools" / "book.py"),
         },
         "files": {"data/idx/KOSPI.csv": C.file_sha256(C.DATA / "idx" / "KOSPI.csv")},
         "ots": None,

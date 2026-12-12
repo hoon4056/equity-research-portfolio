@@ -46,8 +46,8 @@
 ## 5. 무결성
 
 - 마지막 스냅샷: `audit/snapshots/2026-12-12.json`
-- SHA-256: `38de6b3d24ee699b3acfc6727efe1be6dda442df2d52e07ef3b4e3a1d58c9162`
+- SHA-256: `1ce3a1e61b57fb2a2b9f2df875c3fb4921650b38fcdae0ae2f34cd510b120fc2`
 - OpenTimestamps: 접수 (블록 대기)
 - 검증: `python3 verify.py` — 체결 원장에서 NAV를 다시 계산해 정산·화면·봉인과 대조한다.
 
-_생성 2026-12-12T17:02:18+09:00 · 이 문서는 정산이 자동 갱신한다._
+_생성 2026-12-12T17:03:37+09:00 · 이 문서는 정산이 자동 갱신한다._
