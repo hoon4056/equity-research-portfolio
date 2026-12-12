@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0D12">
+<meta name="description" content="E6 스윙 북 — E6 리더 눌림 지속 (KR) 실전 단기 스윙 트랙 레코드">
+<title>E6 스윙 북 · E6 리더 눌림 지속 (KR)</title>
+<style>
+:root{--bg:#0A0D12;--card:#111722;--line:#1E2735;--text:#EDF2F7;--muted:#8B97A8;
+--dim:#5A6577;--green:#00E599;--green-bg:rgba(0,229,153,.10);--amber:#FFB020;
+--amber-bg:rgba(255,176,32,.10);--red:#FF5A6A;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Apple SD Gothic Neo",
+"Pretendard","Malgun Gothic",sans-serif;line-height:1.45;padding:18px 16px 32px;
+-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:1.22rem;font-weight:800;letter-spacing:-.02em}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;font-weight:700;
+color:var(--green);background:var(--green-bg);border:1px solid rgba(0,229,153,.28);
+padding:3px 9px;border-radius:999px}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.hd-sub{font-size:.78rem;color:var(--muted);margin-top:6px}
+.card,.gate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.gate{position:relative;overflow:hidden}
+.gate::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--amber)}
+.gate.open::before{background:var(--green)}
+.gate-row{display:flex;align-items:center;gap:9px}
+.gate-title{font-size:.95rem;font-weight:700}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--amber);
+box-shadow:0 0 0 4px var(--amber-bg)}
+.gate.open .dot{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+.gate-line{margin-top:12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.8rem;
+color:var(--muted)}
+.gate-line b{font-family:var(--mono);font-size:1.02rem;color:var(--text);letter-spacing:-.02em}
+.gate-line span{font-family:var(--mono)}
+.gate-line em{font-style:normal;font-family:var(--mono);color:var(--amber);font-weight:700}
+.gate.open .gate-line em{color:var(--green)}
+.gate-note{margin-top:9px;font-size:.76rem;color:var(--dim);line-height:1.5}
+.card-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+h2{font-size:.82rem;font-weight:700;letter-spacing:.02em;color:var(--text)}
+.tiny{font-size:.7rem;color:var(--dim);font-family:var(--mono)}
+.lbl{font-size:.72rem;color:var(--muted);letter-spacing:.01em}
+.acct-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.big{font-family:var(--mono);font-size:1.72rem;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.big span{font-size:.82rem;font-weight:500;color:var(--muted);margin-left:3px;font-family:system-ui}
+.right{text-align:right}
+.num{font-family:var(--mono);font-size:.98rem;font-weight:700}
+.up{color:var(--green)}.down{color:var(--red)}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;
+padding-top:13px;border-top:1px solid var(--line)}
+.split .num{font-size:.88rem;margin-top:2px}
+.chart .spark{width:100%;height:auto;display:block;margin:2px 0 8px}
+.sp-base{stroke:#243043;stroke-width:1;stroke-dasharray:3 4}
+.sp-ks{fill:none;stroke:#5A6577;stroke-width:1.6;stroke-linejoin:round}
+.sp-e6l{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.sp-e6{fill:var(--green)}
+.legend{display:flex;align-items:center;gap:12px;font-size:.72rem;color:var(--muted)}
+.lg{display:inline-flex;align-items:center;gap:5px}
+.lg::before{content:"";width:14px;height:2.5px;border-radius:2px;background:var(--green)}
+.lg.ks::before{background:#5A6577}
+.legend .right{margin-left:auto;font-family:var(--mono);color:var(--muted)}
+dl{display:flex;flex-direction:column;gap:9px}
+dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+dt{font-size:.78rem;color:var(--muted);flex:0 0 auto}
+dd{font-size:.82rem;text-align:right;font-weight:600}
+dd.mono{font-family:var(--mono);font-weight:500;font-size:.78rem}
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;
+border-top:1px solid var(--line)}
+.wrow:first-of-type{border-top:0;padding-top:0}
+.wname{font-size:.85rem;font-weight:600}
+.wcode{font-size:.7rem;color:var(--dim);font-family:var(--mono);margin-top:1px}
+.wright{text-align:right}
+.wp{font-family:var(--mono);font-size:.84rem}
+.wr60{font-size:.7rem;font-family:var(--mono);color:var(--green);margin-top:1px}
+.foot-note{margin-top:10px;font-size:.7rem;color:var(--dim);line-height:1.5}
+footer{padding:6px 4px 0;font-size:.68rem;color:var(--dim);line-height:1.6;display:flex;
+flex-direction:column;gap:5px}
+.tag{display:inline-block;font-size:.68rem;font-family:var(--mono);padding:2px 7px;border-radius:6px;
+background:#0d1420;border:1px solid var(--line);color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="hd-top">
+      <h1>E6 스윙 북</h1>
+      <span class="live"><i></i>실전</span>
+    </div>
+    <p class="hd-sub">이동훈 · E6 리더 눌림 지속 (KR) · 2,500,000원</p>
+  </header>
+
+  <section class="gate">
+    <div class="gate-row"><span class="dot"></span><span class="gate-title">신규 매수 정지</span></div>
+    <p class="gate-line"><b>5,064.32</b><span>200일선 6,513.20</span>
+      <em>-22.2%</em></p>
+    <p class="gate-note">코스피가 200일선 아래라 오늘은 사지 않습니다. 지수가 200일선을 회복하면 다시 열리고, 매일 23:00에 자동으로 확인합니다.</p>
+  </section>
+
+  <section class="card">
+    <div class="acct-top">
+      <div>
+        <p class="lbl">평가금액</p>
+        <p class="big">2,500,000<span>원</span></p>
+      </div>
+      <div class="right">
+        <p class="lbl">누적</p>
+        <p class="num ">+0.00%</p>
+        <p class="tiny">코스피 +0.00%</p>
+      </div>
+    </div>
+    <div class="split">
+      <div><p class="lbl">현금</p><p class="num">2,500,000</p></div>
+      <div><p class="lbl">보유</p><p class="num">0 / 3</p></div>
+      <div><p class="lbl">오픈 리스크</p><p class="num">0.0R</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-hd"><h2>누적 비교</h2><span class="tiny">12-12 (토) 시작</span></div>
+    <svg viewBox="0 0 340 76" class="spark" role="img" aria-label="누적 비교 시작점"><line x1="6" y1="38.0" x2="334" y2="38.0" class="sp-base"/><circle cx="10" cy="38.0" r="3.5" class="sp-e6"/></svg>
+    <div class="legend"><span class="lg">E6</span><span class="lg ks">코스피</span>
+      <span class="right">초과 +0.00%p</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-hd"><h2>규칙</h2><span class="tiny">v1.0 동결</span></div>
+    <dl>
+      <div><dt>1R</dt><dd>25,000원 · 첫 20거래</dd></div>
+      <div><dt>진입</dt><dd>60일 리더가 MA5 아래로 2일 눌림</dd></div>
+      <div><dt>청산</dt><dd>손절 −2ATR · 목표 +3R · 트레일 2.5ATR</dd></div>
+      <div><dt>한도</dt><dd>3종목 · 12거래일 · 1주 ≤ 계좌 25%</dd></div>
+      <div><dt>국면</dt><dd>MA200 아래면 신규 0 · 보유 청산</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-hd"><h2>게이트가 열리면</h2><span class="tiny">2026-12-11 종가</span></div>
+    <div class="wrow"><div><div class="wname">삼성E&amp;A</div><div class="wcode">028050</div></div><div class="wright"><div class="wp">65,600</div><div class="wr60">60일 +30.7%</div></div></div><div class="wrow"><div><div class="wname">셀트리온</div><div class="wcode">068270</div></div><div class="wright"><div class="wp">218,500</div><div class="wr60">60일 +23.4%</div></div></div><div class="wrow"><div><div class="wname">HMM</div><div class="wcode">011200</div></div><div class="wright"><div class="wp">23,900</div><div class="wr60">60일 +13.3%</div></div></div>
+    <p class="foot-note">게이트가 열린 날 그 종가로 다시 계산합니다. 지금 사라는 뜻이 아닙니다.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-hd"><h2>기록</h2><span class="tiny">2026-12-12 23:00</span></div>
+    <dl>
+      <div><dt>스냅샷</dt><dd class="mono">38de6b3d24ee699b</dd></div>
+      <div><dt>비트코인</dt><dd>접수 (블록 대기)</dd></div>
+      <div><dt>완결 거래</dt><dd>0건</dd></div>
+      <div><dt>검증</dt><dd class="mono">python3 verify.py</dd></div>
+    </dl>
+    <p class="foot-note">아직 거래 0건 — 게이트가 열린 뒤 첫 기록이 남습니다. 정산마다 스냅샷 해시를 체인으로 잇고 비트코인에 앵커링합니다.</p>
+  </section>
+
+  <footer>
+    <p>재량 판단(재료·심리)으로 낸 주문은 이 성과에 합산하지 않습니다.</p>
+    <p>E6는 2020~2026 검증에서 7기준 중 6개를 통과했습니다(민감도 1개 미달). 과거 성과는 미래를 보장하지 않습니다.</p>
+  </footer>
+</main>
+</body>
+</html>

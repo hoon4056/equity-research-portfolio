@@ -1,27 +1,17 @@
 {
-  "chain_head_date": "2026-12-11",
-  "chain_head_seq": 71,
-  "chain_head_sha256": "513a56459ffc6b026d10fe9b23a6b13e2d39ff3c4722209c2cafa445a356a7ab",
-  "chain_rule": "chain_sha256 = sha256(prev_chain_sha256 + '\\n' + seq + '\\n' + date + '\\n' + kind + '\\n' + snapshot_sha256)",
-  "days": 71,
-  "entries": 71,
-  "generated_at": "2026-12-11T23:08:00+09:00",
-  "hash_algorithm": "sha256",
-  "phases": {
-    "Phase 1": {
-      "end": "2026-11-11",
-      "start": "2026-08-31"
-    },
-    "Phase 2": {
-      "end": "2026-11-25",
-      "start": "2026-11-12"
-    },
-    "Phase 3": {
-      "end": "9999-12-31",
-      "start": "2026-11-26"
-    }
-  },
-  "schema": "rokaftf.hashchain/1",
-  "snapshot_canonicalization": "json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2) + '\\n' (UTF-8)",
-  "snapshot_schema": "rokaftf.snapshot/1"
+  "generated_at": "2026-12-12T16:53:08+09:00",
+  "date": "2026-12-12",
+  "price_date": "2026-12-11",
+  "seq": 0,
+  "snapshot": "audit/snapshots/2026-12-12.json",
+  "snapshot_sha256": "38de6b3d24ee699b3acfc6727efe1be6dda442df2d52e07ef3b4e3a1d58c9162",
+  "history_hash": "d30c252ee58d9f9fe217e21fcd6ec183495309adc921c452d6819766f68c09f6",
+  "journal_hash": "5b0c91c8a6171b119386ba2cd2ba5aa61b8be7570065886feb5e5a3185233ead",
+  "nav": 2500000.0,
+  "twr": 0.0,
+  "bench_ret": 0.0,
+  "gate": "CLOSED",
+  "positions": 0,
+  "ots": "stamped",
+  "bitcoin_blocks": []
 }

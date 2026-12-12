@@ -1,0 +1,1 @@
+trade_id,date,time,seq,system,strategy,symbol,name,side,qty,price,fee,tax,amount_krw,stop,target,plan_price,slip_pct,risk_krw,reason_tag,round_trip_id,r,prev_hash,hash

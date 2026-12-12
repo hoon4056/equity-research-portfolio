@@ -1,0 +1,65 @@
+{
+  "project": "E6 스윙 북",
+  "subtitle": "실전 단기 스윙 트랙 레코드",
+  "strategy_id": "E6",
+  "strategy_name": "E6 리더 눌림 지속 (KR)",
+  "strategy_version": "ROUND4 v1.0 동결 (2026-12-12)",
+  "market": "KR",
+  "currency": "KRW",
+  "initial_capital": 2500000,
+  "inception_date": "2026-12-12",
+  "benchmark": {
+    "symbol": "KOSPI",
+    "name": "코스피",
+    "base_index": 1000.0,
+    "index_at_inception": 5064.32,
+    "price_date_at_inception": "2026-12-11"
+  },
+  "r_rule": {
+    "risk_pct_of_nav": 0.01,
+    "first_n_round_trips": 20,
+    "first_r_krw": 25000,
+    "then_r_krw": 50000,
+    "note": "첫 20거래는 원금의 1%(25,000원), 이후 2%(50,000원). 완결된 왕복 거래 수 기준."
+  },
+  "gate": {
+    "type": "close_above_ma",
+    "index": "KOSPI",
+    "ma_window": 200,
+    "on_closed": "no_new_entry_and_liquidate",
+    "note": "지수 종가가 MA200 이상이면 열림. 아래면 신규 진입 금지·보유 전량 다음 시가 청산."
+  },
+  "risk": {
+    "max_positions": 3,
+    "max_open_risk_r": 3.0,
+    "max_symbol_exposure_pct": 0.5,
+    "max_unit_price_pct_of_nav": 0.25,
+    "max_hold_bars": 12,
+    "cooldown_bars": 3
+  },
+  "strategy_params": {
+    "min_r60": 0.1,
+    "max_dip_from_ma20": 0.03,
+    "max_atr_pct": 0.08,
+    "stop_atr": 2.0,
+    "target_r": 3.0,
+    "trail_atr": 2.5,
+    "trail_after_r": 1.0,
+    "min_bars_for_signal": 300
+  },
+  "cost": {
+    "commission_pct": 0.015,
+    "sell_tax_pct": 0.18,
+    "fee_rounding": "0.01",
+    "tax_rounding": "1",
+    "slippage_limit_pct": 0.02,
+    "note": "국내 위탁 수수료 0.015%(편도)·거래세 0.18%(매도). 실제 체결분은 MTS 금액을 그대로 기록한다."
+  },
+  "discretionary": {
+    "separate": true,
+    "system": "SYSTEM.md v1.0 (G0~G6)",
+    "note": "재량 주문은 이 북의 성과에 합산하지 않고 journal에 type=discretionary로만 남긴다."
+  },
+  "timezone": "Asia/Seoul",
+  "settle_time": "23:00"
+}

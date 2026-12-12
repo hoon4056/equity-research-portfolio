@@ -1,66 +1,63 @@
 #!/usr/bin/env python3
-"""ROKAF Track Record Fund — 제3자 검증 스크립트 (한 번에 전부 재현).
+"""E6 스윙 북 — 제3자 검증 (한 번에 전부 재현).
 
     git clone https://github.com/hoon4056/equity-research-portfolio.git
     cd equity-research-portfolio
-    python3 verify.py                # 계산 재현 + 표기 일치 + 스냅샷 해시 체인 + OTS 증명
-    python3 verify.py --live-prices  # 최근 종가를 공개 시세 소스와 대조(네트워크 필요)
-    python3 verify.py --json         # 결과를 JSON으로(CI 로그용)
+    python3 verify.py                 # 원장→정산→화면→봉인 전 구간 대조
+    python3 verify.py --prices        # 마지막 종가를 공개 시세와 교차확인(네트워크)
+    python3 verify.py --json          # 결과를 JSON으로
 
-검증 항목
-  1. 재현   : 원값(일별 종가·KOSPI)만으로 일별/누적 수익률, 벤치마크, 일일·누적 Alpha,
-              MDD, Beta, Sharpe, Information Ratio, 추적오차를 다시 계산해 저장값과 대조.
-  2. 표기   : 재계산 값이 data/portfolio.json, data/trade_log.csv, index.html(대시보드),
-              README.md(팩트시트)의 표기와 0.01%p(2자리 표기) 이내로 일치하는지 확인.
-  3. 봉인   : audit/snapshots/*.json 의 SHA-256 과 audit/hash_chain.jsonl 의 해시 체인,
-              audit/seals.jsonl 의 OpenTimestamps 증명(.ots)을 검증.
-  4. 시세   : --live-prices 일 때만. 마지막 거래일 종가를 다음금융·Yahoo·네이버와 대조.
+검증 항목 (하나라도 어긋나면 종료코드 1)
+  1. 재현   : 체결 원장(trades.csv)만으로 매 정산일의 현금·보유·NAV를 다시 계산해 history.jsonl과 대조 (오차 0)
+  2. 수익률 : 일별 수익률을 다시 이어 TWR을 재계산, 벤치마크(코스피/기준지수)도 원자료에서 재계산
+  3. 체인   : journal · history · trades · audit/hash_chain 의 해시 체인 연속성
+  4. 봉인   : audit/snapshots/*.json 의 SHA-256이 체인·seals.jsonl 과 일치하고, .ots 증명이 그 파일과 맞는지
+  5. 표기   : index.html · site/index.html · site/data/summary.json · factsheet.md 의 수치가 재계산 값과 일치
+  6. 시세   : --prices 일 때만. 마지막 코스피 종가를 네이버 모바일 API·야후와 대조.
 
-종료코드: 0 = 전체 통과, 1 = 불일치 발견, 2 = 검증 불가(파일 누락 등)
+종료코드: 0 = 전체 통과 / 1 = 불일치 / 2 = 검증 불가(파일 누락)
 """
 from __future__ import annotations
 
 import argparse
-import csv
-import datetime as dt
 import json
-import re
+import os
 import sys
+from decimal import Decimal
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent
-sys.path.insert(0, str(REPO / "tools"))
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "tools"))
 
-import audit_engine as eng  # noqa: E402
-import timestamp as ots  # noqa: E402
+import book  # noqa: E402
+import common as C  # noqa: E402
+import market as M  # noqa: E402
+import render as R  # noqa: E402
 
-TOL = 0.005          # 2자리 표기 반올림 오차 허용치(0.01%p 미만)
-TOL_ABS = 0.011      # 가격·지수 절대 오차
+TOL = Decimal("0.000000000001")
 
 
 class Report:
-    def __init__(self, quiet: bool = False):
+    def __init__(self):
         self.sections: list[dict] = []
-        self.quiet = quiet
-        self.max_dev = 0.0
+        self.max_dev = Decimal(0)
         self.max_dev_where = ""
 
     def section(self, name: str) -> dict:
-        s = {"name": name, "ok": True, "errors": [], "warnings": [], "details": {}}
+        s = {"name": name, "ok": True, "errors": [], "details": {}}
         self.sections.append(s)
         return s
 
-    def fail(self, s: dict, msg: str) -> None:
+    @staticmethod
+    def fail(s: dict, msg: str) -> None:
         s["ok"] = False
         s["errors"].append(msg)
 
-    def warn(self, s: dict, msg: str) -> None:
-        s["warnings"].append(msg)
-
-    def track(self, dev: float, where: str) -> None:
-        if abs(dev) > self.max_dev:
-            self.max_dev = abs(dev)
-            self.max_dev_where = where
+    def dev(self, calc, saved, where: str, tol=TOL) -> bool:
+        d = abs(C.D(calc) - C.D(saved))
+        if d > self.max_dev:
+            self.max_dev, self.max_dev_where = d, where
+        return d <= tol
 
     @property
     def ok(self) -> bool:
@@ -68,323 +65,231 @@ class Report:
 
     def as_dict(self) -> dict:
         return {"ok": self.ok, "sections": self.sections,
-                "max_deviation": round(self.max_dev, 6), "max_deviation_where": self.max_dev_where,
+                "max_deviation": str(self.max_dev), "max_deviation_where": self.max_dev_where,
                 "passed": sum(1 for s in self.sections if s["ok"]), "total": len(self.sections)}
 
     def render(self) -> str:
-        lines = []
+        out = []
         for s in self.sections:
-            mark = "PASS" if s["ok"] else "FAIL"
-            lines.append(f"[{mark}] {s['name']}")
+            out.append(f"[{'PASS' if s['ok'] else 'FAIL'}] {s['name']}")
             for k, v in s["details"].items():
-                lines.append(f"       · {k}: {v}")
+                out.append(f"       · {k}: {v}")
             for e in s["errors"]:
-                lines.append(f"       ✗ {e}")
-            for w in s["warnings"]:
-                lines.append(f"       ! {w}")
-        verdict = "PASS — 전 항목 일치" if self.ok else "FAIL — 위 항목을 확인할 것"
-        lines.append("")
-        lines.append(f"== {verdict} | 최대 편차 {self.max_dev:.4f} ({self.max_dev_where}) ==")
-        return "\n".join(lines)
+                out.append(f"       ! {e}")
+        out.append("")
+        out.append(f"{'PASS' if self.ok else 'FAIL'} — 검사 {len(self.sections)}개 중 "
+                   f"{sum(1 for s in self.sections if s['ok'])}개 통과 · 최대 오차 {self.max_dev} "
+                   f"({self.max_dev_where or '없음'})")
+        return "\n".join(out)
 
 
-def close(a, b, tol=TOL) -> bool:
-    try:
-        return abs(float(a) - float(b)) <= tol
-    except (TypeError, ValueError):
-        return False
-
-
-def audit_hash(date: str, code: str, price: float, kospi: float) -> str:
-    """trade_log.csv 검증해시 — tracker.py `audit_hash`와 동일 규칙."""
-    import hashlib
-    return hashlib.sha256(f"{date}|{code}|{price:.0f}|{kospi:.2f}".encode()).hexdigest()[:7]
-
-
-# --------------------------------------------------------------------------- #
-# 1. 재현
-# --------------------------------------------------------------------------- #
-def check_recompute(rep: Report) -> tuple[list[dict], list[dict], dict, dict]:
-    s = rep.section("1. 계산 재현 (원값 → 지표 전부 재계산)")
-    series = eng.load_series()
-    portfolio = eng.load_portfolio()
-    entry_price, entry_index = eng.entry_of(portfolio)
-    rows = eng.recompute_rows(series, entry_price, entry_index)
-    summ = eng.summary(series, rows)
-    s["details"].update({
-        "거래일": len(series),
-        "기간": f"{series[0]['date']} ~ {series[-1]['date']}",
-        "편입 기준가": f"{entry_price:,.0f}원 / KOSPI {entry_index:,.2f}pt",
-        "재계산 결과": (f"ITD {summ['itd_return_pct']:+.2f}% · KOSPI {summ['kospi_return_pct']:+.2f}% · "
-                    f"Alpha {summ['alpha_pct']:+.2f}%p · MDD {summ['mdd_pct']:.2f}% · Beta {summ['beta']:.4f} · "
-                    f"IR {summ['ir_ann']:.4f} · Sharpe {summ['sharpe_ann']:+.4f} · TE {summ['te_ann_pct']:.2f}%"),
-    })
-    keys = ["glovis_ret_pct", "kospi_ret_pct", "alpha_pct", "glovis_rebased", "kospi_rebased",
-            "glovis_drawdown_pct", "kospi_drawdown_pct"]
-    for stored, calc in zip(series, rows):
-        for k in keys:
-            if k not in stored:
-                rep.fail(s, f"{stored['date']} 저장값에 {k} 없음")
+# ------------------------------------------------------------------ 1·2 재현
+def check_reproduce(rep: Report, cfg: dict, trades: list[dict], history: list[dict]) -> None:
+    s = rep.section("1. 재현 — 원장에서 NAV·현금·보유 재계산")
+    if not history:
+        rep.fail(s, "history.jsonl 이 비었다")
+        return
+    for h in history:
+        upto = [t for t in trades if t["date"] <= h["date"]]
+        st = book.build_state(upto, cfg)
+        prices = h.get("prices", {})
+        for sym in st["positions"]:
+            rows = M.symbol_series(sym)
+            closes = {r["date"]: r["close"] for r in rows}
+            if h["price_date"] not in closes:
+                rep.fail(s, f"{h['date']}: {sym} 의 {h['price_date']} 종가가 데이터에 없다")
                 continue
-            if not close(stored[k], calc[k]):
-                rep.fail(s, f"{stored['date']} {k}: 저장 {stored[k]} vs 재계산 {calc[k]}")
-            rep.track(float(stored[k]) - float(calc[k]), f"{stored['date']} {k}")
-    for a, b in zip(series, series[1:]):
-        gap = dt.date.fromisoformat(b["date"]) - dt.date.fromisoformat(a["date"])
-        if gap.days <= 0:
-            rep.fail(s, f"날짜 정렬 오류: {a['date']} → {b['date']}")
-        if gap.days > 5:
-            rep.warn(s, f"{a['date']} → {b['date']} 거래일 공백 {gap.days}일")
-    return series, rows, summ, portfolio
+            if sym in prices and abs(closes[h["price_date"]] - float(prices[sym])) > 0.011:
+                rep.fail(s, f"{h['date']}: {sym} 기록 종가 {prices[sym]} vs 데이터 "
+                            f"{closes[h['price_date']]} 불일치")
+        nav = book.nav(st["cash"], st["positions"], prices)
+        if not rep.dev(nav, h["nav"], f"{h['date']} NAV"):
+            rep.fail(s, f"{h['date']} NAV {h['nav']} vs 재계산 {nav}")
+        if not rep.dev(C.q2(st["cash"]), h["cash"], f"{h['date']} 현금"):
+            rep.fail(s, f"{h['date']} 현금 {h['cash']} vs 재계산 {st['cash']}")
+        qty_saved = {p["symbol"]: p["qty"] for p in h["positions"]}
+        qty_calc = {k: v["qty"] for k, v in st["positions"].items()}
+        if qty_saved != qty_calc:
+            rep.fail(s, f"{h['date']} 보유 수량 {qty_saved} vs 재계산 {qty_calc}")
+    s["details"]["정산일"] = f"{len(history)}일"
+    s["details"]["마지막 NAV"] = f"{history[-1]['nav']:,.2f}원"
 
 
-# --------------------------------------------------------------------------- #
-# 2. 표기 일치 (요약 JSON · 거래로그 · 대시보드 · README)
-# --------------------------------------------------------------------------- #
-def check_display(rep: Report, series: list[dict], rows: list[dict], summ: dict, portfolio: dict) -> None:
-    s = rep.section("2. 표기 수치 일치 (portfolio.json · trade_log.csv · index.html · README.md)")
-    meta, h = portfolio["fund_metadata"], portfolio["holdings"][0]
-    last = rows[-1]
-    upside = round((float(h["target_price"]) / last["glovis_price"] - 1) * 100, 2)
-    stop_margin = round((last["glovis_price"] / float(h["stop_loss_price"]) - 1) * 100, 2)
-
-    pairs = [
-        ("portfolio.json last_updated", meta.get("last_updated"), summ["as_of"], 0),
-        ("portfolio.json portfolio_return_pct", meta.get("portfolio_return_pct"), summ["itd_return_pct"], TOL),
-        ("portfolio.json benchmark_return_pct", meta.get("benchmark_return_pct"), summ["kospi_return_pct"], TOL),
-        ("portfolio.json cumulative_alpha_pct", meta.get("cumulative_alpha_pct"), summ["alpha_pct"], TOL),
-        ("portfolio.json portfolio_mdd_pct", meta.get("portfolio_mdd_pct"), summ["mdd_pct"], TOL),
-        ("portfolio.json benchmark_mdd_pct", meta.get("benchmark_mdd_pct"), summ["bench_mdd_pct"], TOL),
-        ("portfolio.json portfolio_beta", meta.get("portfolio_beta"), round(summ["beta"], 2), 0.0001),
-        ("portfolio.json information_ratio", meta.get("information_ratio"), round(summ["ir_ann"], 2), 0.0001),
-        ("portfolio.json sharpe_ratio", meta.get("sharpe_ratio"), round(summ["sharpe_ann"], 2), 0.0001),
-        ("portfolio.json tracking_error_pct", meta.get("tracking_error_pct"), round(summ["te_ann_pct"], 2), 0.0001),
-        ("portfolio.json benchmark_current_index", meta.get("benchmark_current_index"), summ["kospi_index"], TOL_ABS),
-        ("holdings current_price", h.get("current_price"), last["glovis_price"], TOL_ABS),
-        ("holdings return_pct", h.get("return_pct"), last["glovis_ret_pct"], TOL),
-        ("holdings alpha_pct", h.get("alpha_pct"), last["alpha_pct"], TOL),
-        ("holdings upside_left_pct", h.get("upside_left_pct"), upside, TOL),
-        ("holdings stop_margin_pct", h.get("stop_margin_pct"), stop_margin, TOL),
-        ("holdings period_mdd_pct", h.get("period_mdd_pct"), summ["mdd_pct"], TOL),
-    ]
-    for name, got, want, tol in pairs:
-        if tol == 0:
-            if got != want:
-                rep.fail(s, f"{name}: {got} vs 재계산 {want}")
-        elif not close(got, want, tol):
-            rep.fail(s, f"{name}: {got} vs 재계산 {want}")
+def check_returns(rep: Report, cfg: dict, history: list[dict]) -> None:
+    s = rep.section("2. 수익률 — TWR·벤치마크 재계산")
+    base_idx = C.D(cfg["benchmark"]["index_at_inception"])
+    prev_nav, prev_twr = None, C.D(0)
+    ks = M.features(M.kospi_series())
+    for h in history:
+        if prev_nav is not None and prev_nav > 0:
+            day = C.q12(C.D(h["nav"]) / prev_nav - 1)
+            if not rep.dev(day, h["day_ret"], f"{h['date']} 일별수익률"):
+                rep.fail(s, f"{h['date']} 일별 {h['day_ret']} vs 재계산 {day}")
+            twr = C.q12((1 + prev_twr) * (1 + day) - 1)
+            if not rep.dev(twr, h["twr"], f"{h['date']} TWR"):
+                rep.fail(s, f"{h['date']} TWR {h['twr']} vs 재계산 {twr}")
+            prev_twr = twr
+        i = ks["index"].get(h["price_date"])
+        if i is None:
+            rep.fail(s, f"{h['price_date']} 가 KOSPI 데이터에 없다")
         else:
-            try:
-                rep.track(float(got) - float(want), name)
-            except (TypeError, ValueError):
-                pass
+            close = C.D(ks["close"][i])
+            if abs(close - C.D(h["bench"]["close"])) > C.D("0.011"):
+                rep.fail(s, f"{h['price_date']} 코스피 종가 {h['bench']['close']} vs 데이터 {close}")
+            norm = C.q2(C.D(1000) * close / base_idx)
+            if not rep.dev(norm, h["bench"]["norm"], f"{h['date']} 벤치마크"):
+                rep.fail(s, f"{h['date']} 벤치 {h['bench']['norm']} vs 재계산 {norm}")
+            ret = C.q12(norm / C.D(1000) - 1)
+            if not rep.dev(ret, h["bench"]["ret"], f"{h['date']} 벤치수익률"):
+                rep.fail(s, f"{h['date']} 벤치수익 {h['bench']['ret']} vs 재계산 {ret}")
+        prev_nav = C.D(h["nav"])
+    s["details"]["누적 TWR"] = f"{float(history[-1]['twr'])*100:+.2f}%"
+    s["details"]["코스피"] = f"{float(history[-1]['bench']['ret'])*100:+.2f}%"
 
-    # trade_log.csv
-    with eng.TRADE_LOG.open(encoding="utf-8") as fh:
-        tl = list(csv.DictReader(fh))[0]
-    tl_pairs = [
-        ("trade_log 현재가", tl["현재가(원)"], last["glovis_price"], TOL_ABS),
-        ("trade_log 수익률", tl["수익률(%)"], last["glovis_ret_pct"], TOL),
-        ("trade_log KOSPI수익률", tl["KOSPI수익률(%)"], last["kospi_ret_pct"], TOL),
-        ("trade_log Alpha", tl["Alpha(%p)"], last["alpha_pct"], TOL),
-        ("trade_log KOSPI현재가", tl["KOSPI현재가"], last["kospi_index"], TOL_ABS),
-    ]
-    for name, got, want, tol in tl_pairs:
-        if not close(got, want, tol):
-            rep.fail(s, f"{name}: {got} vs 재계산 {want}")
-    want_hash = audit_hash(last["date"], h["code"], last["glovis_price"], last["kospi_index"])
-    if tl["검증해시"] != want_hash:
-        rep.fail(s, f"trade_log 검증해시: {tl['검증해시']} vs {want_hash}")
 
-    # index.html 대시보드 KPI
-    html = eng.INDEX_HTML.read_text(encoding="utf-8")
-    expect = {
-        "대시보드 누적 Alpha": (rf"누적 Alpha \(초과수익\)</div>\s*<div class=\"kpi-value[^\"]*\">([^<]+)</div>",
-                            f"{summ['alpha_pct']:+.2f}%p"),
-        "대시보드 수익률": (rf"포트폴리오 수익률</div>\s*<div class=\"kpi-value[^\"]*\">([^<]+)</div>",
-                        f"{summ['itd_return_pct']:+.2f}%"),
-        "대시보드 MDD": (rf"최대 낙폭 \(MDD 방어\)</div>\s*<div class=\"kpi-value[^\"]*\">([^<]+)</div>",
-                       f"{summ['mdd_pct']:+.2f}%"),
-        "대시보드 IR": (rf"Information Ratio / Beta</div>\s*<div class=\"kpi-value[^\"]*\">([^<]+)</div>",
-                      f"{round(summ['ir_ann'], 2):.2f}"),
-        "대시보드 Beta": (r"Beta:\s*([0-9.]+)", f"{round(summ['beta'], 2):.2f}"),
-        "대시보드 TE": (r"TE\s*([0-9.]+)%", f"{round(summ['te_ann_pct'], 2):.2f}"),
-        "대시보드 상승여력": (r"[0-9.]+k \(([+-][0-9.]+%)\)", f"{upside:+.2f}%"),
-    }
-    for name, (pat, want) in expect.items():
-        m = re.search(pat, html)
-        if not m:
-            rep.fail(s, f"{name}: 대시보드에서 해당 표기를 찾지 못함")
+# ------------------------------------------------------------------ 3 체인
+def check_chains(rep: Report) -> None:
+    s = rep.section("3. 체인 — journal·history·trades·hash_chain")
+    for name, path, fn in (
+        ("journal.jsonl", C.JOURNAL_PATH, C.chain_check),
+        ("history.jsonl", C.HISTORY_PATH, C.chain_check),
+        ("trades.csv", C.TRADES_PATH, C.trade_chain_check),
+        ("hash_chain", C.HASH_CHAIN_PATH, C.chain_check),
+    ):
+        if name == "trades.csv" and not path.exists():
             continue
-        got = m.group(1).strip()
-        if got != want:
-            rep.fail(s, f"{name}: 대시보드 {got} vs 재계산 {want}")
+        rows = C.read_trades() if name == "trades.csv" else C.read_jsonl(path)
+        errs = fn(rows) if rows else []
+        for e in errs:
+            rep.fail(s, f"{name}: {e}")
+        s["details"][name] = f"{len(rows)}건 · {'정상' if not errs else f'{len(errs)}건 오류'}"
+    j = C.read_jsonl(C.JOURNAL_PATH)
+    if j and j[-1]["type"] == "correction":
+        s["details"]["마지막 정정"] = j[-1].get("note", "")[:80]
 
-    # README 팩트시트
-    readme = eng.README.read_text(encoding="utf-8")
-    readme_expect = {
-        "README 누적 수익률·알파": (rf"\*\*누적 수익률 \(ITD\)\*\* \| \*\*([+-][0-9.]+%)\*\* \| \*\*([+-][0-9.]+%)\*\* \| \*\*`([+-][0-9.]+%p)`\*\*",
-                            [f"{summ['itd_return_pct']:+.2f}%", f"{summ['kospi_return_pct']:+.2f}%",
-                             f"{summ['alpha_pct']:+.2f}%p"]),
-        "README MDD": (r"\*\*최대 낙폭 \(MDD\)\*\* \| \*\*([+-][0-9.]+%)\*\* \| \*\*([+-][0-9.]+%)\*\*",
-                       [f"{summ['mdd_pct']:+.2f}%", f"{summ['bench_mdd_pct']:+.2f}%"]),
-        "README IR": (r"\*\*Information Ratio \(IR\)\*\* \| \*\*([0-9.]+)\*\*",
-                      [f"{round(summ['ir_ann'], 2):.2f}"]),
-        "README Beta": (r"\*\*포트폴리오 Beta\*\* \| \*\*([0-9.]+)\*\*",
-                        [f"{round(summ['beta'], 2):.2f}"]),
-        "README 상승여력": (r"\*\*목표가 잔여 상승여력\*\* \| \*\*([+-][0-9.]+%)\*\*",
-                         [f"{upside:+.2f}%"]),
-    }
-    for name, (pat, want) in readme_expect.items():
-        m = re.search(pat, readme)
-        if not m:
-            rep.fail(s, f"{name}: README에서 해당 표기를 찾지 못함")
+
+# ------------------------------------------------------------------ 4 봉인
+def check_seals(rep: Report) -> None:
+    s = rep.section("4. 봉인 — 스냅샷 SHA-256 · OpenTimestamps")
+    import timestamp as OTS
+    chain = C.read_jsonl(C.HASH_CHAIN_PATH)
+    seals = {x["date"]: x for x in C.read_jsonl(C.SEALS_PATH)}
+    for rec in chain:
+        path = ROOT / rec["snapshot"]
+        if not path.exists():
+            rep.fail(s, f"{rec['snapshot']} 파일 없음")
             continue
-        for got, exp in zip(m.groups(), want):
-            if got.strip() != exp:
-                rep.fail(s, f"{name}: README {got} vs 재계산 {exp}")
-    m = re.search(r"\*\*최근 갱신일자\*\*: ([0-9]{4})년 ([0-9]{1,2})월 ([0-9]{1,2})일 \((\d+)거래일\)", readme)
-    if m:
-        got_date = f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
-        if got_date != summ["as_of"]:
-            rep.fail(s, f"README 최근 갱신일자: {got_date} vs {summ['as_of']}")
-        if int(m.group(4)) != summ["trading_days"]:
-            rep.fail(s, f"README 거래일수: {m.group(4)} vs {summ['trading_days']}")
+        digest = C.file_sha256(path)
+        if digest != rec["sha256"]:
+            rep.fail(s, f"{rec['snapshot']} sha256 {digest[:12]}… != 체인 {rec['sha256'][:12]}…")
+        seal = seals.get(rec["date"])
+        if not seal:
+            rep.fail(s, f"{rec['date']} seals.jsonl 기록 없음")
+            continue
+        if seal.get("sha256") != digest:
+            rep.fail(s, f"{rec['date']} seals.jsonl sha256 불일치")
+        ots_rel = seal.get("ot")
+        if not ots_rel:
+            s["details"]["OTS"] = "제출 기록 없음(봉인 미시도)"
+            continue
+        ots_path = ROOT / ots_rel
+        if not ots_path.exists():
+            rep.fail(s, f"{rec['date']} .ots 파일 없음: {ots_rel}")
+            continue
+        res = OTS.verify_file(path, ots_path)
+        if not res.get("ok"):
+            rep.fail(s, f"{rec['date']} OTS 검증 실패: {res.get('errors')}")
+    s["details"]["스냅샷"] = f"{len(chain)}개"
+    s["details"]["비트코인 확정"] = f"{sum(1 for x in seals.values() if x.get('bitcoin_blocks'))}개"
+
+
+# ------------------------------------------------------------------ 5 표기
+def check_presentation(rep: Report, cfg: dict) -> None:
+    s = rep.section("5. 표기 — 화면·데이터·팩트시트 일치")
+    g = R.gather()
+    summ = R.summary(g)
+    hist = g["history"][-1]
+    page_root = (ROOT / "index.html").read_text(encoding="utf-8")
+    page_site = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    if page_root != page_site:
+        rep.fail(s, "index.html 과 site/index.html 이 다르다")
+    data = json.loads((ROOT / "site" / "data" / "summary.json").read_text(encoding="utf-8"))
+    for k in ("nav", "twr", "cash"):
+        if C.D(data[k]) != C.D(summ[k]):
+            rep.fail(s, f"summary.json {k} {data[k]} != 재계산 {summ[k]}")
+    for k in ("as_of", "price_date"):
+        if data[k] != summ[k]:
+            rep.fail(s, f"summary.json {k} {data[k]} != 재계산 {summ[k]}")
+    if C.D(data["nav"]) != C.D(hist["nav"]) or C.D(data["twr"]) != C.D(hist["twr"]):
+        rep.fail(s, "summary.json NAV/TWR 이 history 마지막 줄과 다르다")
+    for text, label in ((f"{float(hist['nav']):,.0f}", "NAV"), (f"{float(hist['twr'])*100:+.2f}%", "TWR"),
+                        (f"{float(hist['bench']['ret'])*100:+.2f}%", "코스피")):
+        if text not in page_root:
+            rep.fail(s, f"화면에 {label} 표기 '{text}' 가 없다")
+    gate_txt = "매수 가능" if hist["gate"]["state"] == "OPEN" else "신규 매수 정지"
+    if gate_txt not in page_root:
+        rep.fail(s, f"화면에 게이트 상태 '{gate_txt}' 가 없다")
+    snap = C.read_json(C.SNAPSHOTS / f"{hist['date']}.json", {}) or {}
+    if not snap:
+        rep.fail(s, f"스냅샷 {hist['date']} 없음")
     else:
-        rep.fail(s, "README 최근 갱신일자 표기를 찾지 못함")
+        for k in ("nav", "twr"):
+            if C.D(snap[k]) != C.D(hist[k]):
+                rep.fail(s, f"스냅샷 {k} {snap[k]} != history {hist[k]}")
+        if snap.get("heads", {}).get("history") != hist["hash"]:
+            rep.fail(s, "스냅샷 heads.history 가 history 마지막 해시와 다르다")
+        if snap.get("heads", {}).get("journal") != C.read_jsonl(C.JOURNAL_PATH)[-1]["hash"]:
+            rep.fail(s, "스냅샷 heads.journal 이 journal 마지막 해시와 다르다")
+    fact = (ROOT / "factsheet.md").read_text(encoding="utf-8")
+    if f"{float(hist['nav']):,.0f}원" not in fact:
+        rep.fail(s, "factsheet.md 에 NAV 표기가 없다")
+    if f"{float(hist['twr'])*100:+.2f}%" not in fact:
+        rep.fail(s, "factsheet.md 에 TWR 표기가 없다")
+    s["details"]["화면"] = f"{len(page_root):,}B · summary 키 {len(data)}개"
+    s["details"]["기준일"] = f"{hist['date']} (시세 {hist['price_date']})"
 
-    s["details"]["검증 기준일"] = f"{summ['as_of']} · {summ['trading_days']}거래일"
 
-
-# --------------------------------------------------------------------------- #
-# 3. 스냅샷 · 해시 체인 · OTS
-# --------------------------------------------------------------------------- #
-def check_seals(rep: Report, upgrade: bool = False) -> None:
-    s = rep.section("3. 스냅샷 해시 체인 (audit/hash_chain.jsonl)")
-    chain = eng.verify_chain(check_series=True)
-    for e in chain["errors"]:
-        rep.fail(s, e)
-    for w in chain["warnings"]:
-        rep.warn(s, w)
-    head = chain.get("head") or {}
-    s["details"].update({
-        "체인 항목": f"{chain['entries']}건 / 거래일 {chain.get('days', 0)}일",
-        "체인 헤드": f"seq {head.get('seq')} · {head.get('date')} · {str(head.get('chain_sha256'))[:16]}…",
-        "최근 봉인": head.get("sealed_at"),
-    })
-
-    t = rep.section("4. OpenTimestamps 블록체인 타임스탬프 (audit/ots)")
-    records = eng.seals()
-    if not records:
-        rep.fail(t, "audit/seals.jsonl 이 비어 있다")
+# ------------------------------------------------------------------ 6 시세
+def check_prices(rep: Report) -> None:
+    s = rep.section("6. 시세 — 마지막 코스피 종가 교차확인")
+    import prices as P
+    ks = M.kospi_series()
+    if not ks:
+        rep.fail(s, "KOSPI 데이터 없음")
         return
-    pending = 0
-    attested = 0
-    for rec in records:
-        if not rec.get("ots"):
-            rep.warn(t, f"{rec['date']} OTS 증명 없음(봉인 실패) — 재시도: python3 tools/audit_engine.py seal {rec['date']} --stamp")
-            continue
-        path = REPO / rec["file"]
-        ots_path = REPO / rec["ots"]
-        if not path.exists() or not ots_path.exists():
-            rep.fail(t, f"{rec['date']} 증명 파일 누락: {rec['ots']}")
-            continue
-        res = ots.verify_file(path, ots_path)
-        if not res["ok"]:
-            rep.fail(t, f"{rec['date']} 증명 불일치: {'; '.join(res['errors'])}")
-            continue
-        if eng.sha256_file(path) != rec.get("file_sha256"):
-            rep.fail(t, f"{rec['date']} 봉인 이후 파일 변경: {rec['file']}")
-        kinds = {a["kind"] for a in res["attestations"]}
-        if "block" in kinds:
-            attested += 1
-            heights = [a["block_height"] for a in res["attestations"] if a["kind"] == "block"]
-            s_extra = f"비트코인 블록 {heights}"
-        else:
-            pending += 1
-            s_extra = "캘린더 접수(pending) — 블록 확정 대기"
-        if upgrade and not res["bitcoin_attested"]:
-            up = ots.upgrade_file(ots_path)
-            s_extra += f" / 승격 시도: +{up['upgraded_attestations']}건"
-            if up["upgraded_attestations"]:
-                res = ots.verify_file(path, ots_path)
-    t["details"].update({
-        "봉인 기록": f"{len(records)}건 (비트코인 블록 확정 {attested} · 캘린더 접수 {pending})",
-        "캘린더": "a/b.pool.opentimestamps.org, ots.btc.catallaxy.com",
-    })
-    if pending:
-        rep.warn(t, f"{pending}건은 아직 캘린더 접수 단계다. 비트코인 블록 확정 후 "
-                    "`python3 tools/timestamp.py upgrade audit/ots/*.ots`로 승격되며, "
-                    "증명 자체는 제출 시점 이후 무변조를 이미 보장한다(접수 사실은 각 캘린더가 보관).")
+    cc = P.crosscheck_kospi(ks[-1]["close"])
+    for k, v in (cc.get("sources") or {}).items():
+        s["details"][k] = v
+    if cc.get("ok") is False:
+        rep.fail(s, f"교차확인 괴리 {cc.get('max_dev')} (기준 0.3%)")
+    s["details"]["기준값"] = f"{ks[-1]['date']} {ks[-1]['close']:,.2f}"
 
 
-# --------------------------------------------------------------------------- #
-# 4. 라이브 시세 대조
-# --------------------------------------------------------------------------- #
-def check_live(rep: Report, series: list[dict], portfolio: dict) -> None:
-    s = rep.section("5. 공개 시세 대조 (--live-prices)")
-    try:
-        import price_sources
-    except Exception as exc:  # noqa: BLE001
-        rep.fail(s, f"tools/price_sources.py 로드 실패: {exc}")
-        return
-    h = portfolio["holdings"][0]
-    date = series[-1]["date"]
-    price = float(series[-1]["glovis_price"])
-    kospi = float(series[-1]["kospi_index"])
-    try:
-        data = price_sources.collect(h["code"], h.get("ticker") or f"{h['code']}.KS",
-                                     dt.date.fromisoformat(date) - dt.timedelta(days=12),
-                                     dt.date.fromisoformat(date))
-    except Exception as exc:  # noqa: BLE001
-        rep.fail(s, f"시세 조회 실패: {type(exc).__name__}: {exc}")
-        return
-    quotes = data.get("quotes", {})
-    s["details"]["조회 기준일"] = date
-    seen = {}
-    for src, values in sorted(quotes.items()):
-        if date in values:
-            seen[src] = values[date]
-    if not seen:
-        rep.warn(s, f"{date} 종가가 어떤 소스에도 없다(휴장일이거나 소스 지연). "
-                    "각 소스 최근값: " + (", ".join(f"{k}={max(v)}" for k, v in quotes.items() if v) or "없음"))
-        return
-    s["details"]["소스별 종가"] = ", ".join(f"{k} {v:,.0f}원" for k, v in seen.items())
-    s["details"]["기록 종가"] = f"{date} {price:,.0f}원 (KOSPI {kospi:,.2f}pt)"
-    for src, v in seen.items():
-        dev = abs(v - price) / price * 100
-        rep.track(dev, f"live {src}")
-        if dev > 3.0:
-            rep.fail(s, f"{src} {v:,.0f}원 vs 기록 {price:,.0f}원 — 괴리 {dev:.2f}% (3% 초과)")
-        elif dev > 0.5:
-            rep.warn(s, f"{src} {v:,.0f}원 vs 기록 {price:,.0f}원 — 괴리 {dev:.2f}% "
-                        "(대체거래소 시간외 체결가 혼입 가능)")
-
-
-# --------------------------------------------------------------------------- #
+# ------------------------------------------------------------------ main
 def main() -> int:
-    p = argparse.ArgumentParser(description="ROKAF Track Record Fund 제3자 검증")
-    p.add_argument("--live-prices", action="store_true", help="최근 종가를 공개 시세 소스와 대조")
-    p.add_argument("--upgrade-ots", action="store_true", help="pending 증명을 블록 확정으로 승격 시도")
-    p.add_argument("--json", action="store_true", help="결과를 JSON으로 출력")
-    p.add_argument("--quiet", action="store_true", help="PASS 섹션 상세 생략")
-    args = p.parse_args()
-
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--prices", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
     try:
-        rep = Report(quiet=args.quiet)
-        series, rows, summ, portfolio = check_recompute(rep)
-        check_display(rep, series, rows, summ, portfolio)
-        check_seals(rep, upgrade=args.upgrade_ots)
-        if args.live_prices:
-            check_live(rep, series, portfolio)
+        cfg = C.load_config()
+        history = C.read_jsonl(C.HISTORY_PATH)
+        trades = C.read_trades()
     except FileNotFoundError as exc:
-        print(f"[verify] 검증 불가 — 파일 누락: {exc}", file=sys.stderr)
+        print(f"verify: 검증 불가 — {exc}", file=sys.stderr)
         return 2
-    except Exception as exc:  # noqa: BLE001
-        print(f"[verify] 검증 불가 — {type(exc).__name__}: {exc}", file=sys.stderr)
+    if not history:
+        print("verify: 검증 불가 — history.jsonl 이 비었다", file=sys.stderr)
         return 2
-
-    if args.json:
+    rep = Report()
+    check_reproduce(rep, cfg, trades, history)
+    check_returns(rep, cfg, history)
+    check_chains(rep)
+    check_seals(rep)
+    check_presentation(rep, cfg)
+    if a.prices:
+        check_prices(rep)
+    if a.json:
         print(json.dumps(rep.as_dict(), ensure_ascii=False, indent=2))
     else:
         print(rep.render())
