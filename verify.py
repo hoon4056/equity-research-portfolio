@@ -226,7 +226,7 @@ def check_presentation(rep: Report, cfg: dict) -> None:
                         (f"{float(hist['bench']['ret'])*100:+.2f}%", "코스피")):
         if text not in page_root:
             rep.fail(s, f"화면에 {label} 표기 '{text}' 가 없다")
-    gate_txt = "매수 가능" if hist["gate"]["state"] == "OPEN" else "신규 매수 정지"
+    gate_txt = "게이트 열림" if hist["gate"]["state"] == "OPEN" else "게이트 닫힘"
     if gate_txt not in page_root:
         rep.fail(s, f"화면에 게이트 상태 '{gate_txt}' 가 없다")
     snap = C.read_json(C.SNAPSHOTS / f"{hist['date']}.json", {}) or {}

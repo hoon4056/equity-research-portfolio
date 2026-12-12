@@ -282,13 +282,16 @@ h1{font-size:1.22rem;font-weight:800;letter-spacing:-.02em}
 color:var(--green);background:var(--green-bg);border:1px solid rgba(0,229,153,.28);
 padding:3px 9px;border-radius:999px}
 .live i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.live.wait{color:var(--amber);background:var(--amber-bg);border-color:rgba(255,176,32,.28)}
+.live.wait i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
 .hd-sub{font-size:.78rem;color:var(--muted);margin-top:6px}
 .card,.gate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .gate{position:relative;overflow:hidden}
 .gate::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--amber)}
 .gate.open::before{background:var(--green)}
 .gate-row{display:flex;align-items:center;gap:9px}
-.gate-title{font-size:.95rem;font-weight:700}
+.gate-kicker{display:flex;align-items:center;gap:9px;font-size:.74rem;color:var(--muted)}
+h2.gate-title{margin-top:10px;font-size:1.34rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
 .dot{width:11px;height:11px;border-radius:50%;background:var(--amber);
 box-shadow:0 0 0 4px var(--amber-bg)}
 .gate.open .dot{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
@@ -298,7 +301,7 @@ color:var(--muted)}
 .gate-line span{font-family:var(--mono)}
 .gate-line em{font-style:normal;font-family:var(--mono);color:var(--amber);font-weight:700}
 .gate.open .gate-line em{color:var(--green)}
-.gate-note{margin-top:9px;font-size:.76rem;color:var(--dim);line-height:1.5}
+.gate-note{margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.55}
 .card-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
 h2{font-size:.82rem;font-weight:700;letter-spacing:.02em;color:var(--text)}
 .tiny{font-size:.7rem;color:var(--dim);font-family:var(--mono)}
@@ -335,6 +338,12 @@ border-top:1px solid var(--line)}
 .wright{text-align:right}
 .wp{font-family:var(--mono);font-size:.84rem}
 .wr60{font-size:.7rem;font-family:var(--mono);color:var(--green);margin-top:1px}
+.wr60.mute{color:var(--dim)}
+.wrow .num{font-size:.95rem}
+details.rules summary{display:flex;justify-content:space-between;align-items:center;
+cursor:pointer;list-style:none;font-size:.82rem;font-weight:700}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules[open] summary{margin-bottom:12px}
 .foot-note{margin-top:10px;font-size:.7rem;color:var(--dim);line-height:1.5}
 footer{padding:6px 4px 0;font-size:.68rem;color:var(--dim);line-height:1.6;display:flex;
 flex-direction:column;gap:5px}
@@ -343,29 +352,72 @@ background:#0d1420;border:1px solid var(--line);color:var(--muted)}
 """
 
 
+def _slot_rows(positions: list[dict]) -> str:
+    """보유 슬롯 — 매일 아침 실제로 보는 정보(현재 R·손절까지 R·진입일)."""
+    if not positions:
+        return ""
+    rows = []
+    for p in positions:
+        entry, close, stop = float(p.get("entry_price") or 0), float(p.get("close") or 0), float(p.get("stop") or 0)
+        span = entry - stop
+        r = (close - entry) / span if span > 0 else 0.0
+        to_stop = (close - stop) / span if span > 0 else 0.0
+        cls = "up" if r > 0 else ("down" if r < 0 else "")
+        rows.append(
+            f'<div class="wrow"><div><div class="wname">{html.escape(p.get("name") or p.get("symbol", ""))}'
+            f' <span class="wcode">{p.get("qty")}주</span></div>'
+            f'<div class="wcode">손절까지 {to_stop:+.1f}R · {dlabel(p.get("entry_date", ""))} 진입</div></div>'
+            f'<div class="wright"><div class="num {cls}">{r:+.2f}R</div>'
+            f'<div class="wcode">{money(close)}</div></div></div>')
+    return "".join(rows)
+
+
 def index_html(s: dict) -> str:
     g = s["gate"]
     open_ = g["state"] == "OPEN"
     gate_class = "gate open" if open_ else "gate"
-    gate_title = "매수 가능" if open_ else "신규 매수 정지"
+    gate_title = "매수 가능" if open_ else "오늘은 사지 않습니다"
+    gate_sub = ("게이트 열림 · 신호가 나온 종목만 매수" if open_
+                else "게이트 닫힘 · 전액 현금 · 오늘 할 일 없음")
+    badge = ('<span class="live"><i></i>실계좌 · 가동 중</span>' if open_
+             else '<span class="live wait"><i></i>실계좌 · 대기 중</span>')
     if open_:
-        note = "코스피가 200일선 위에 있습니다. 아래 후보 중 종가 신호가 나온 종목만 다음 거래일 지정가로 삽니다."
+        note = "코스피가 200일선 위입니다. 아래 후보 중 종가 신호가 나온 종목만 다음 거래일 지정가로 삽니다."
     else:
-        note = ("코스피가 200일선 아래라 오늘은 사지 않습니다. 지수가 200일선을 회복하면 다시 열리고, "
-                f"매일 {s['settle_time']}에 자동으로 확인합니다.")
+        note = (f"코스피가 200일선 {g['ma200']:,.2f}을 회복할 때까지 전액 현금으로 기다립니다. "
+                f"회복하면 그날 종가로 후보를 다시 뽑습니다.")
     twr_cls = "up" if s["twr"] > 0 else ("down" if s["twr"] < 0 else "")
+    r60_cls = "wr60" if open_ else "wr60 mute"
     watch_rows = "".join(
         f'<div class="wrow"><div><div class="wname">{html.escape(w.get("name", ""))}</div>'
         f'<div class="wcode">{html.escape(w.get("symbol", ""))}</div></div>'
         f'<div class="wright"><div class="wp">{money(w.get("close", 0))}</div>'
-        f'<div class="wr60">60일 {float(w.get("r60", 0))*100:+.1f}%</div></div></div>'
+        f'<div class="{r60_cls}">60일 {float(w.get("r60", 0))*100:+.1f}%</div></div></div>'
         for w in s["watch"]) or '<p class="foot-note">오늘 조건에 맞는 종목이 없습니다.</p>'
     watch_hint = ("게이트가 열린 날 그 종가로 다시 계산합니다. 지금 사라는 뜻이 아닙니다."
                   if s["watch_source"] == "signal" and not open_ else
                   ("조건 6/7에 근접한 관찰 목록입니다. 매수 신호가 아닙니다." if s["watch_source"] == "near"
                    else "게이트가 열린 뒤에도 그날 종가로 다시 계산합니다."))
-    deal = (f"손절 −2×ATR · 목표 +3R · +1R 뒤 2.5×ATR 트레일" if s["position_count"] else
+    if not open_:
+        watch_hint = ("지금 이름은 실행 가치가 없습니다 — 게이트가 열린 날 종가로 다시 뽑습니다. "
+                      + watch_hint)
+    slots = _slot_rows(s["positions"])
+    deal = ("손절 −2×ATR · 목표 +3R · +1R 뒤 2.5×ATR 트레일" if s["position_count"] else
             "아직 거래 0건 — 게이트가 열린 뒤 첫 기록이 남습니다")
+    chart_card = (f'''  <section class="card">
+    <div class="card-hd"><h2>누적 비교</h2><span class="tiny">{dlabel(s['inception'])} 시작</span></div>
+    {sparkline(s['series'])}
+    <div class="legend"><span class="lg">E6</span><span class="lg ks">코스피</span>
+      <span class="right">초과 {pct(s['alpha'])}p</span></div>
+  </section>
+''' if len(s["series"]) > 1 else "")
+    slots_card = (f'''  <section class="card">
+    <div class="card-hd"><h2>보유</h2><span class="tiny">{s['position_count']}/{s['max_positions']}종목</span></div>
+    {slots}
+  </section>
+''' if slots else "")
+    no_trade_line = ("" if s["closed_trades"] else
+                     f'<p class="foot-note">거래 0건 · {dlabel(s["inception"])} 시작 — 첫 거래가 생기면 누적 곡선이 그려집니다.</p>')
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -381,13 +433,14 @@ def index_html(s: dict) -> str:
   <header>
     <div class="hd-top">
       <h1>{html.escape(s['project'])}</h1>
-      <span class="live"><i></i>실전</span>
+      {badge}
     </div>
     <p class="hd-sub">{s['manager']} · {html.escape(s['strategy'])} · 2,500,000원</p>
   </header>
 
   <section class="{gate_class}">
-    <div class="gate-row"><span class="dot"></span><span class="gate-title">{gate_title}</span></div>
+    <p class="gate-kicker"><span class="dot"></span>{gate_sub}</p>
+    <h2 class="gate-title">{gate_title}</h2>
     <p class="gate-line"><b>{g['close']:,.2f}</b><span>200일선 {g['ma200']:,.2f}</span>
       <em>{g['dist']*100:+.1f}%</em></p>
     <p class="gate-note">{note}</p>
@@ -410,18 +463,21 @@ def index_html(s: dict) -> str:
       <div><p class="lbl">보유</p><p class="num">{s['position_count']} / {s['max_positions']}</p></div>
       <div><p class="lbl">오픈 리스크</p><p class="num">{s['open_risk_r']:.1f}R</p></div>
     </div>
+    {no_trade_line}
   </section>
 
-  <section class="card">
-    <div class="card-hd"><h2>누적 비교</h2><span class="tiny">{dlabel(s['inception'])} 시작</span></div>
-    {sparkline(s['series'])}
-    <div class="legend"><span class="lg">E6</span><span class="lg ks">코스피</span>
-      <span class="right">초과 {pct(s['alpha'])}p</span></div>
-    {'' if len(s['series']) > 1 else '<p class="foot-note">첫 거래가 생기면 두 선이 갈라집니다.</p>'}
-  </section>
+  {slots_card}
+  {chart_card}
 
   <section class="card">
-    <div class="card-hd"><h2>규칙</h2><span class="tiny">v1.0 동결</span></div>
+    <div class="card-hd"><h2>{'게이트가 열리면' if open_ else '게이트가 열리면 다시 볼 후보'}</h2>
+      <span class="tiny">{s['price_date']} 종가</span></div>
+    {watch_rows}
+    <p class="foot-note">{watch_hint}</p>
+  </section>
+
+  <details class="card rules">
+    <summary><span>규칙</span><span class="tiny">v1.0 동결 · 펼치기</span></summary>
     <dl>
       <div><dt>1R</dt><dd>{s['r_krw']:,}원 · 첫 20거래</dd></div>
       <div><dt>진입</dt><dd>60일 리더가 MA5 아래로 2일 눌림</dd></div>
@@ -429,13 +485,7 @@ def index_html(s: dict) -> str:
       <div><dt>한도</dt><dd>3종목 · 12거래일 · 1주 ≤ 계좌 25%</dd></div>
       <div><dt>국면</dt><dd>MA200 아래면 신규 0 · 보유 청산</dd></div>
     </dl>
-  </section>
-
-  <section class="card">
-    <div class="card-hd"><h2>게이트가 열리면</h2><span class="tiny">{s['price_date']} 종가</span></div>
-    {watch_rows}
-    <p class="foot-note">{watch_hint}</p>
-  </section>
+  </details>
 
   <section class="card">
     <div class="card-hd"><h2>기록</h2><span class="tiny">{tlabel(s['seal']['sealed_at']) or s['as_of']}</span></div>
