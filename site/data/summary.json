@@ -1,12 +1,17 @@
 {
   "project": "E6 스윙 북",
-  "subtitle": "실전 단기 스윙 트랙 레코드",
+  "subtitle": "1개월 모의 포워드 테스트 · 실돈 미투입",
+  "mode": "paper",
+  "mode_label": "모의 포워드 테스트",
+  "capital_notional": true,
+  "test_start": "2026-12-13",
+  "test_end": "2027-01-13",
   "strategy": "E6 리더 눌림 지속 (KR)",
   "strategy_version": "ROUND4 v1.0 동결 (2026-12-12)",
   "manager": "이동훈",
   "inception": "2026-12-12",
   "initial_capital": 2495760.0,
-  "as_of": "2026-12-12",
+  "as_of": "2026-12-13",
   "price_date": "2026-12-11",
   "nav": 2495760.0,
   "cash": 2495760.0,
@@ -76,17 +81,22 @@
       "date": "2026-12-12",
       "twr": 0.0,
       "bench": 0.0
+    },
+    {
+      "date": "2026-12-13",
+      "twr": 0.0,
+      "bench": 0.0
     }
   ],
   "seal": {
-    "date": "2026-12-12",
-    "sha256": "b5b271f1ab8174b17944fbb4373d6d7f48c4ba4c1250fe5e84642dc9dc4910e2",
+    "date": "2026-12-13",
+    "sha256": "088120ca8183b9ae7fa90f11557671c15d42bdaabd7b284e5627eeba6af02983",
     "status": "stamped",
     "ots": "접수 (블록 대기)",
     "blocks": [],
-    "sealed_at": "2026-12-13T08:22:22+09:00"
+    "sealed_at": "2026-12-13T08:24:35+09:00"
   },
   "settle_time": "23:00",
-  "generated_at": "2026-12-13T08:22:26+09:00",
+  "generated_at": "2026-12-13T08:24:39+09:00",
   "verify_cmd": "python3 verify.py"
 }

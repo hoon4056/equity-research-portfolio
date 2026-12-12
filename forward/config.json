@@ -1,6 +1,7 @@
 {
   "project": "E6 스윙 북",
-  "subtitle": "실전 단기 스윙 트랙 레코드",
+  "subtitle": "1개월 모의 포워드 테스트 · 실돈 미투입",
+  "mode": "paper_forward_test",
   "strategy_id": "E6",
   "strategy_name": "E6 리더 눌림 지속 (KR)",
   "strategy_version": "ROUND4 v1.0 동결 (2026-12-12)",
@@ -9,6 +10,14 @@
   "initial_capital": 2495760,
   "initial_capital_note": "2026-12-13 08:19 KST 사용자 M-STOCK 주문가능금액 실측치(KRX). 2026-12-12 개시 시의 임시값 2,500,000원을 정정 — 이전 봉인본은 audit/superseded/2026-12-12-baseline-2500000/ 에 보존.",
   "inception_date": "2026-12-12",
+  "forward_test": {
+    "mode": "paper",
+    "capital_is_notional": true,
+    "start": "2026-12-13",
+    "end": "2027-01-13",
+    "months": 1,
+    "note": "사용자 결정(2026-12-13): E6는 실돈을 넣지 않고 1개월간 모의 포워드 테스트로만 돌린다. 원금 2,495,760원은 M-STOCK 주문가능금액을 기준으로 삼은 가상 원금이며, 주문은 실제로 넣지 않고 신호·체결 가정·청산을 그날 실제 시세로 원장에 기록한다. 실돈 투입 전략은 별도 5차 재설계 중."
+  },
   "benchmark": {
     "symbol": "KOSPI",
     "name": "코스피",

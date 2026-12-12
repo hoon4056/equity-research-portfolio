@@ -159,6 +159,11 @@ def summary(g: dict) -> dict:
     return {
         "project": cfg["project"],
         "subtitle": cfg["subtitle"],
+        "mode": (cfg.get("forward_test") or {}).get("mode", "paper"),
+        "mode_label": "모의 포워드 테스트",
+        "capital_notional": bool((cfg.get("forward_test") or {}).get("capital_is_notional", True)),
+        "test_start": (cfg.get("forward_test") or {}).get("start"),
+        "test_end": (cfg.get("forward_test") or {}).get("end"),
         "strategy": cfg["strategy_name"],
         "strategy_version": cfg["strategy_version"],
         "manager": "이동훈",
@@ -215,8 +220,11 @@ def factsheet(s: dict) -> str:
     a("")
     a(f"- 운용: {s['manager']} · 전략: **{s['strategy']}** ({s['strategy_version']})")
     a(f"- 기준일: **{s['as_of']}** (시세 {s['price_date']}) · 최초 설정 {s['inception']}")
-    a(f"- 원금: {money(s['initial_capital'])}원 단일 북 · 벤치마크: {s['bench']['name']} · 1R: {s['r_krw']:,}원")
-    a("- 성격: **실전 계좌**. 모의·페이퍼 성과를 섞지 않는다.")
+    a(f"- 성격: **모의 포워드 테스트 (1개월, {s['test_start']} ~ {s['test_end']}) — 실돈 미투입**. "
+      "주문을 실제로 넣지 않고, 그날 실제 시세로 신호·체결 가정·청산을 원장에 기록한다.")
+    a(f"- 원금: {money(s['initial_capital'])}원(**가상 원금** — M-STOCK 주문가능금액 기준) · "
+      f"벤치마크: {s['bench']['name']} · 1R: {s['r_krw']:,}원")
+    a("- 실돈 투입 전략은 별도 5차 재설계 중이며, 이 기록은 그 전 1개월 검증이다.")
     a("")
     a("## 1. 국면 게이트")
     a("")
@@ -383,10 +391,11 @@ def index_html(s: dict) -> str:
     gate_title = "매수 가능" if open_ else "오늘은 사지 않습니다"
     gate_sub = ("게이트 열림 · 신호가 나온 종목만 매수" if open_
                 else "게이트 닫힘 · 전액 현금 · 오늘 할 일 없음")
-    badge = ('<span class="live"><i></i>실계좌 · 가동 중</span>' if open_
-             else '<span class="live wait"><i></i>실계좌 · 대기 중</span>')
+    badge = (f'<span class="live"><i></i>{s["mode_label"]} · 실돈 미투입</span>' if open_
+             else f'<span class="live wait"><i></i>{s["mode_label"]} · 실돈 미투입</span>')
     if open_:
-        note = "코스피가 200일선 위입니다. 아래 후보 중 종가 신호가 나온 종목만 다음 거래일 지정가로 삽니다."
+        note = ("코스피가 200일선 위입니다. 아래 후보 중 종가 신호가 나온 종목만 다음 거래일 지정가로 사는 것으로 기록합니다"
+                "(모의 — 실제 주문 없음).")
     else:
         note = (f"코스피가 200일선 {g['ma200']:,.2f}을 회복할 때까지 전액 현금으로 기다립니다. "
                 f"회복하면 그날 종가로 후보를 다시 뽑습니다.")
@@ -427,7 +436,7 @@ def index_html(s: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0D12">
-<meta name="description" content="{html.escape(s['project'])} — {html.escape(s['strategy'])} 실전 단기 스윙 트랙 레코드">
+<meta name="description" content="{html.escape(s['project'])} — {html.escape(s['strategy'])} 1개월 모의 포워드 테스트(실돈 미투입) 기록">
 <title>{html.escape(s['project'])} · {html.escape(s['strategy'])}</title>
 <style>{CSS}</style>
 </head>
@@ -438,7 +447,8 @@ def index_html(s: dict) -> str:
       <h1>{html.escape(s['project'])}</h1>
       {badge}
     </div>
-    <p class="hd-sub">{s['manager']} · {html.escape(s['strategy'])} · {money(s['initial_capital'])}원</p>
+    <p class="hd-sub">{s['manager']} · {html.escape(s['strategy'])}</p>
+    <p class="hd-sub">{s['mode_label']} 1개월 ({s['test_start']} ~ {s['test_end']}) · 실돈 미투입 · 기준 {money(s['initial_capital'])}원</p>
   </header>
 
   <section class="{gate_class}">
@@ -452,7 +462,7 @@ def index_html(s: dict) -> str:
   <section class="card">
     <div class="acct-top">
       <div>
-        <p class="lbl">평가금액</p>
+        <p class="lbl">평가금액 (모의)</p>
         <p class="big">{money(s['nav'])}<span>원</span></p>
       </div>
       <div class="right">
@@ -466,6 +476,7 @@ def index_html(s: dict) -> str:
       <div><p class="lbl">보유</p><p class="num">{s['position_count']} / {s['max_positions']}</p></div>
       <div><p class="lbl">오픈 리스크</p><p class="num">{s['open_risk_r']:.1f}R</p></div>
     </div>
+    <p class="foot-note">실돈 미투입 — {money(s['initial_capital'])}원은 M-STOCK 주문가능금액을 기준으로 삼은 가상 원금입니다. 주문은 실제로 넣지 않습니다.</p>
     {no_trade_line}
   </section>
 
@@ -502,6 +513,7 @@ def index_html(s: dict) -> str:
   </section>
 
   <footer>
+    <p>모의 포워드 테스트 {s['test_start']} ~ {s['test_end']} (1개월) · 실돈 미투입. 체결은 그날 실제 시세로 가정해 기록하며 실제 주문은 없습니다.</p>
     <p>재량 판단(재료·심리)으로 낸 주문은 이 성과에 합산하지 않습니다.</p>
     <p>E6는 2020~2026 검증에서 7기준 중 6개를 통과했습니다(민감도 1개 미달). 과거 성과는 미래를 보장하지 않습니다.</p>
   </footer>
