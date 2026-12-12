@@ -76,32 +76,42 @@ def fetch_daily(symbol: str, days: int = 20) -> list[dict]:
     return parse_sise(_get(NAVER_SISE.format(sym=symbol, start=start, end=end)))
 
 
+def _fmt(r: dict) -> str:
+    return f"{r['date']},{r['open']:g},{r['high']:g},{r['low']:g},{r['close']:g},{r['volume']:.0f}"
+
+
 def merge(path, rows: list[dict]) -> int:
-    """날짜 기준 upsert. 새로 추가된 행 수를 돌려준다."""
+    """날짜 기준 upsert. 값이 같은 날은 원본 줄을 그대로 두어 커밋 잡음(포맷 변경)을 만들지 않는다."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    existing = {}
+    existing: dict[str, str] = {}
     if path.exists():
         with path.open(encoding="utf-8") as f:
-            f.readline()
+            header = f.readline()
             for line in f:
-                p = line.strip().split(",")
+                line = line.rstrip("\n")
+                if not line:
+                    continue
+                p = line.split(",")
                 if len(p) >= 5:
-                    try:
-                        existing[p[0]] = {"date": p[0], "open": float(p[1]), "high": float(p[2]),
-                                          "low": float(p[3]), "close": float(p[4]),
-                                          "volume": float(p[5]) if len(p) > 5 else 0.0}
-                    except ValueError:
-                        continue
+                    existing[p[0]] = line
     added = 0
     for r in rows:
-        if r["date"] not in existing:
+        old = existing.get(r["date"])
+        if old is None:
             added += 1
-        existing[r["date"]] = r
+            existing[r["date"]] = _fmt(r)
+            continue
+        try:
+            old_close = float(old.split(",")[4])
+        except (ValueError, IndexError):
+            existing[r["date"]] = _fmt(r)
+            continue
+        if abs(old_close - r["close"]) > 0.001:
+            existing[r["date"]] = _fmt(r)
     with path.open("w", encoding="utf-8") as f:
         f.write("date,open,high,low,close,volume\n")
         for d in sorted(existing):
-            r = existing[d]
-            f.write(f"{r['date']},{r['open']},{r['high']},{r['low']},{r['close']},{r['volume']:.0f}\n")
+            f.write(existing[d] + "\n")
     return added
 
 
