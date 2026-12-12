@@ -1,0 +1,91 @@
+{
+  "project": "E6 스윙 북",
+  "subtitle": "실전 단기 스윙 트랙 레코드",
+  "strategy": "E6 리더 눌림 지속 (KR)",
+  "strategy_version": "ROUND4 v1.0 동결 (2026-12-12)",
+  "manager": "이동훈",
+  "inception": "2026-12-12",
+  "as_of": "2026-12-12",
+  "price_date": "2026-12-11",
+  "nav": 2500000.0,
+  "cash": 2500000.0,
+  "cash_pct": 100.0,
+  "day_ret": 0.0,
+  "twr": 0.0,
+  "bench": {
+    "name": "코스피",
+    "close": 5064.32,
+    "norm": 1000.0,
+    "ret": 0.0
+  },
+  "alpha": 0.0,
+  "gate": {
+    "close": 5064.32,
+    "dist": -0.222453,
+    "ma200": 6513.2,
+    "state": "CLOSED"
+  },
+  "positions": [],
+  "position_count": 0,
+  "max_positions": 3,
+  "open_risk_r": 0.0,
+  "r_krw": 25000,
+  "r_rule": "첫 20거래는 원금의 1%(25,000원), 이후 2%(50,000원). 완결된 왕복 거래 수 기준.",
+  "closed_trades": 0,
+  "win_rate": null,
+  "avg_r": null,
+  "profit_factor": null,
+  "mdd": 0.0,
+  "realized_r": 0.0,
+  "watch": [
+    {
+      "atr": 3577.18,
+      "close": 65600.0,
+      "name": "삼성E&A",
+      "r2": -0.020896,
+      "r60": 0.306773,
+      "stop": 58445.64,
+      "symbol": "028050",
+      "target": 87063.08
+    },
+    {
+      "atr": 7228.95,
+      "close": 218500.0,
+      "name": "셀트리온",
+      "r2": -0.015766,
+      "r60": 0.234463,
+      "stop": 204042.1,
+      "symbol": "068270",
+      "target": 261873.7
+    },
+    {
+      "atr": 860.03,
+      "close": 23900.0,
+      "name": "HMM",
+      "r2": -0.034343,
+      "r60": 0.132701,
+      "stop": 22179.93,
+      "symbol": "011200",
+      "target": 29060.21
+    }
+  ],
+  "watch_source": "signal",
+  "series": [
+    {
+      "date": "2026-12-12",
+      "twr": 0.0,
+      "bench": 0.0
+    }
+  ],
+  "seal": {
+    "date": "2026-12-12",
+    "sha256": "38de6b3d24ee699b3acfc6727efe1be6dda442df2d52e07ef3b4e3a1d58c9162",
+    "status": "stamped",
+    "ots": "접수 (블록 대기)",
+    "blocks": [],
+    "sealed_at": "2026-12-12T16:53:04+09:00"
+  },
+  "settle_time": "23:00",
+  "generated_at": "2026-12-12T16:53:08+09:00",
+  "verify_cmd": "python3 verify.py"
+}

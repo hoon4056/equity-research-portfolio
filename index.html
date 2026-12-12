@@ -1,832 +1,161 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ROKAF Track Record Fund | 기관급 팩트시트 & 알파 대시보드</title>
-  <!-- ApexCharts -->
-  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #090C10;
-      --card-bg: #111620;
-      --card-border: #1F2737;
-      --card-hover: #18202F;
-      --text: #F0F6FC;
-      --text-muted: #8B949E;
-      --text-dim: #586069;
-      --accent-green: #00E599;
-      --accent-green-bg: rgba(0, 229, 153, 0.12);
-      --accent-red: #FF4D5E;
-      --accent-red-bg: rgba(255, 77, 94, 0.12);
-      --accent-blue: #2E82FF;
-      --accent-blue-bg: rgba(46, 130, 255, 0.12);
-      --mono-font: 'JetBrains Mono', monospace;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      padding: 16px;
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    /* Top Navigation / Brand */
-    header {
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--card-border);
-      margin-bottom: 20px;
-    }
-
-    .brand-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-    }
-
-    .brand-badge {
-      background: var(--accent-green-bg);
-      color: var(--accent-green);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(0, 229, 153, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      background: var(--accent-green);
-      border-radius: 50%;
-      box-shadow: 0 0 6px var(--accent-green);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.4; }
-      50% { opacity: 1; }
-    }
-
-    .manager-tag {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-    .manager-tag strong {
-      color: var(--text);
-    }
-
-    /* Section Title */
-    .section-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* 2x2 Hero KPI Grid (Mobile First) */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .kpi-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 16px;
-      position: relative;
-    }
-
-    .kpi-card.hero-kpi {
-      border-color: rgba(0, 229, 153, 0.35);
-      background: linear-gradient(180deg, rgba(0, 229, 153, 0.05) 0%, var(--card-bg) 100%);
-    }
-
-    .kpi-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-bottom: 4px;
-    }
-
-    .kpi-value {
-      font-family: var(--mono-font);
-      font-size: 1.55rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .kpi-value.green { color: var(--accent-green); }
-    .kpi-value.red { color: var(--accent-red); }
-    .kpi-value.blue { color: var(--accent-blue); }
-
-    .kpi-caption {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-      line-height: 1.3;
-    }
-
-    /* Chart Container Card */
-    .chart-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 18px 14px 12px 14px;
-      margin-bottom: 24px;
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding: 0 4px;
-    }
-
-    .chart-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #FFFFFF;
-    }
-
-    .chart-tabs {
-      display: flex;
-      gap: 6px;
-    }
-
-    .chart-tab-btn {
-      background: #18202F;
-      border: 1px solid var(--card-border);
-      color: var(--text-muted);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chart-tab-btn.active {
-      background: var(--accent-green-bg);
-      border-color: rgba(0, 229, 153, 0.4);
-      color: var(--accent-green);
-    }
-
-    /* Active Positions Vertical Card */
-    .pos-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .pos-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 14px;
-    }
-
-    .pos-title-block h3 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #FFFFFF;
-    }
-
-    .pos-title-block p {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .pos-action-badge {
-      background: var(--accent-green-bg);
-      color: var(--accent-green);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(0, 229, 153, 0.3);
-    }
-
-    .pos-stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      background: #0E131C;
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 16px;
-    }
-
-    .pos-stat-item {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .pos-stat-item .lbl {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    .pos-stat-item .val {
-      font-family: var(--mono-font);
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin-top: 1px;
-    }
-
-    /* Catalyst Progress Bars */
-    .catalyst-box {
-      margin-top: 14px;
-      border-top: 1px solid #1A2230;
-      padding-top: 14px;
-    }
-
-    .catalyst-box h4 {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-bottom: 10px;
-    }
-
-    .cat-item {
-      margin-bottom: 10px;
-    }
-
-    .cat-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      margin-bottom: 4px;
-    }
-
-    .cat-name {
-      font-weight: 600;
-      color: #E6EDF3;
-    }
-
-    .cat-status {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--accent-green);
-    }
-
-    .cat-bar-bg {
-      height: 5px;
-      background: #1F2737;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .cat-bar-fill {
-      height: 100%;
-      background: var(--accent-green);
-      border-radius: 999px;
-    }
-
-    /* Link Action Button */
-    .report-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      background: #182232;
-      border: 1px solid #2B384E;
-      color: #FFFFFF;
-      padding: 12px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-top: 16px;
-      transition: all 0.2s ease;
-    }
-
-    .report-btn:active {
-      background: #223046;
-      border-color: var(--accent-green);
-      color: var(--accent-green);
-    }
-
-    /* Trust Phases / Verify Card */
-    .trust-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 24px;
-    }
-
-    .phase-row {
-      display: flex;
-      gap: 10px;
-      padding: 9px 0;
-      border-bottom: 1px solid #18202F;
-      align-items: flex-start;
-    }
-
-    .phase-row:last-of-type {
-      border-bottom: none;
-    }
-
-    .phase-tag {
-      flex: 0 0 auto;
-      font-family: var(--mono-font);
-      font-size: 0.6rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      padding: 3px 6px;
-      border-radius: 5px;
-      margin-top: 1px;
-    }
-
-    .phase-tag.p1 { color: #C9A227; background: rgba(201, 162, 39, 0.12); border: 1px solid rgba(201, 162, 39, 0.35); }
-    .phase-tag.p2 { color: var(--accent-blue); background: var(--accent-blue-bg); border: 1px solid rgba(46, 130, 255, 0.35); }
-    .phase-tag.p3 { color: var(--accent-green); background: var(--accent-green-bg); border: 1px solid rgba(0, 229, 153, 0.35); }
-
-    .phase-body {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .phase-body strong {
-      font-size: 0.78rem;
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .phase-body span {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .verify-box {
-      margin-top: 14px;
-      padding: 12px;
-      border: 1px solid rgba(0, 229, 153, 0.28);
-      border-radius: 9px;
-      background: rgba(0, 229, 153, 0.05);
-    }
-
-    .verify-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--accent-green);
-      margin-bottom: 7px;
-    }
-
-    .verify-box code {
-      display: block;
-      font-family: var(--mono-font);
-      font-size: 0.68rem;
-      color: var(--text);
-      background: #0C1118;
-      border: 1px solid var(--card-border);
-      border-radius: 6px;
-      padding: 8px;
-      overflow-x: auto;
-      white-space: pre;
-      line-height: 1.55;
-    }
-
-    .verify-note {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-top: 8px;
-      line-height: 1.45;
-    }
-
-    .verify-box a {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--accent-blue);
-      text-decoration: none;
-    }
-
-    /* Audit Trail Footer */
-    footer {
-      background: var(--card-bg);
-      border: 1px dashed var(--card-border);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-      margin-top: 24px;
-    }
-
-    footer code {
-      font-family: var(--mono-font);
-      background: #18202F;
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: var(--accent-green);
-    }
-
-    footer a {
-      color: var(--accent-blue);
-      text-decoration: none;
-      font-weight: 600;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0D12">
+<meta name="description" content="E6 스윙 북 — E6 리더 눌림 지속 (KR) 실전 단기 스윙 트랙 레코드">
+<title>E6 스윙 북 · E6 리더 눌림 지속 (KR)</title>
+<style>
+:root{--bg:#0A0D12;--card:#111722;--line:#1E2735;--text:#EDF2F7;--muted:#8B97A8;
+--dim:#5A6577;--green:#00E599;--green-bg:rgba(0,229,153,.10);--amber:#FFB020;
+--amber-bg:rgba(255,176,32,.10);--red:#FF5A6A;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Apple SD Gothic Neo",
+"Pretendard","Malgun Gothic",sans-serif;line-height:1.45;padding:18px 16px 32px;
+-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:1.22rem;font-weight:800;letter-spacing:-.02em}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;font-weight:700;
+color:var(--green);background:var(--green-bg);border:1px solid rgba(0,229,153,.28);
+padding:3px 9px;border-radius:999px}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.hd-sub{font-size:.78rem;color:var(--muted);margin-top:6px}
+.card,.gate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.gate{position:relative;overflow:hidden}
+.gate::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--amber)}
+.gate.open::before{background:var(--green)}
+.gate-row{display:flex;align-items:center;gap:9px}
+.gate-title{font-size:.95rem;font-weight:700}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--amber);
+box-shadow:0 0 0 4px var(--amber-bg)}
+.gate.open .dot{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+.gate-line{margin-top:12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.8rem;
+color:var(--muted)}
+.gate-line b{font-family:var(--mono);font-size:1.02rem;color:var(--text);letter-spacing:-.02em}
+.gate-line span{font-family:var(--mono)}
+.gate-line em{font-style:normal;font-family:var(--mono);color:var(--amber);font-weight:700}
+.gate.open .gate-line em{color:var(--green)}
+.gate-note{margin-top:9px;font-size:.76rem;color:var(--dim);line-height:1.5}
+.card-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+h2{font-size:.82rem;font-weight:700;letter-spacing:.02em;color:var(--text)}
+.tiny{font-size:.7rem;color:var(--dim);font-family:var(--mono)}
+.lbl{font-size:.72rem;color:var(--muted);letter-spacing:.01em}
+.acct-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.big{font-family:var(--mono);font-size:1.72rem;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.big span{font-size:.82rem;font-weight:500;color:var(--muted);margin-left:3px;font-family:system-ui}
+.right{text-align:right}
+.num{font-family:var(--mono);font-size:.98rem;font-weight:700}
+.up{color:var(--green)}.down{color:var(--red)}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;
+padding-top:13px;border-top:1px solid var(--line)}
+.split .num{font-size:.88rem;margin-top:2px}
+.chart .spark{width:100%;height:auto;display:block;margin:2px 0 8px}
+.sp-base{stroke:#243043;stroke-width:1;stroke-dasharray:3 4}
+.sp-ks{fill:none;stroke:#5A6577;stroke-width:1.6;stroke-linejoin:round}
+.sp-e6l{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.sp-e6{fill:var(--green)}
+.legend{display:flex;align-items:center;gap:12px;font-size:.72rem;color:var(--muted)}
+.lg{display:inline-flex;align-items:center;gap:5px}
+.lg::before{content:"";width:14px;height:2.5px;border-radius:2px;background:var(--green)}
+.lg.ks::before{background:#5A6577}
+.legend .right{margin-left:auto;font-family:var(--mono);color:var(--muted)}
+dl{display:flex;flex-direction:column;gap:9px}
+dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+dt{font-size:.78rem;color:var(--muted);flex:0 0 auto}
+dd{font-size:.82rem;text-align:right;font-weight:600}
+dd.mono{font-family:var(--mono);font-weight:500;font-size:.78rem}
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;
+border-top:1px solid var(--line)}
+.wrow:first-of-type{border-top:0;padding-top:0}
+.wname{font-size:.85rem;font-weight:600}
+.wcode{font-size:.7rem;color:var(--dim);font-family:var(--mono);margin-top:1px}
+.wright{text-align:right}
+.wp{font-family:var(--mono);font-size:.84rem}
+.wr60{font-size:.7rem;font-family:var(--mono);color:var(--green);margin-top:1px}
+.foot-note{margin-top:10px;font-size:.7rem;color:var(--dim);line-height:1.5}
+footer{padding:6px 4px 0;font-size:.68rem;color:var(--dim);line-height:1.6;display:flex;
+flex-direction:column;gap:5px}
+.tag{display:inline-block;font-size:.68rem;font-family:var(--mono);padding:2px 7px;border-radius:6px;
+background:#0d1420;border:1px solid var(--line);color:var(--muted)}
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- Header -->
-    <header>
-      <div class="brand-row">
-        <div class="brand-title">🏛️ ROKAF Track Record Fund</div>
-        <div class="brand-badge">
-          <div class="pulse-dot"></div>
-          LIVE AUDITED
-        </div>
-      </div>
-      <div class="manager-tag">
-        Lead Fund Manager: <strong>이동훈 (DongHoon Lee)</strong> · Inception: <strong>2026-08-31</strong>
-      </div>
-    </header>
+<main>
+  <header>
+    <div class="hd-top">
+      <h1>E6 스윙 북</h1>
+      <span class="live"><i></i>실전</span>
+    </div>
+    <p class="hd-sub">이동훈 · E6 리더 눌림 지속 (KR) · 2,500,000원</p>
+  </header>
 
-    <!-- 2x2 Hero KPI Grid (Mobile First) -->
-    <div class="section-title">📊 Executive KPIs</div>
-    <div class="kpi-grid">
-      <div class="kpi-card hero-kpi">
-        <div class="kpi-label">누적 Alpha (초과수익)</div>
-        <div class="kpi-value green">+28.39%p</div>
-        <div class="kpi-caption">vs KOSPI (당일 -2.12%p · 11-27 지수 +4.34%)</div>
-      </div>
+  <section class="gate">
+    <div class="gate-row"><span class="dot"></span><span class="gate-title">신규 매수 정지</span></div>
+    <p class="gate-line"><b>5,064.32</b><span>200일선 6,513.20</span>
+      <em>-22.2%</em></p>
+    <p class="gate-note">코스피가 200일선 아래라 오늘은 사지 않습니다. 지수가 200일선을 회복하면 다시 열리고, 매일 23:00에 자동으로 확인합니다.</p>
+  </section>
 
-      <div class="kpi-card">
-        <div class="kpi-label">포트폴리오 수익률</div>
-        <div class="kpi-value red">+2.65%</div>
-        <div class="kpi-caption">11-27 +2.22% vs 지수 +4.34% · 11-26 -3.37%</div>
+  <section class="card">
+    <div class="acct-top">
+      <div>
+        <p class="lbl">평가금액</p>
+        <p class="big">2,500,000<span>원</span></p>
       </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">최대 낙폭 (MDD 방어)</div>
-        <div class="kpi-value blue">-16.24%</div>
-        <div class="kpi-caption">KOSPI(-33.66%) 대비 +17.42%p 방어</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">Information Ratio / Beta</div>
-        <div class="kpi-value green">2.54</div>
-        <div class="kpi-caption">일간 수익률 기준 (Beta: 0.59 · TE 45.74%)</div>
+      <div class="right">
+        <p class="lbl">누적</p>
+        <p class="num ">+0.00%</p>
+        <p class="tiny">코스피 +0.00%</p>
       </div>
     </div>
-
-    <!-- Chart Card -->
-    <div class="section-title">📈 Benchmark & Risk Trajectory</div>
-    <div class="chart-card">
-      <div class="chart-header">
-        <div class="chart-title" id="chart-title">누적 수익률 궤적 (100 기준)</div>
-        <div class="chart-tabs">
-          <button class="chart-tab-btn active" id="btn-rebased" onclick="switchChart('rebased')">누적수익</button>
-          <button class="chart-tab-btn" id="btn-drawdown" onclick="switchChart('drawdown')">낙폭(MDD)</button>
-        </div>
-      </div>
-      <div id="chart-area" style="min-height: 260px;"></div>
+    <div class="split">
+      <div><p class="lbl">현금</p><p class="num">2,500,000</p></div>
+      <div><p class="lbl">보유</p><p class="num">0 / 3</p></div>
+      <div><p class="lbl">오픈 리스크</p><p class="num">0.0R</p></div>
     </div>
+  </section>
 
-    <!-- Active Holdings Card -->
-    <div class="section-title">📂 Active Holdings (보유 종목)</div>
-    <div class="pos-card">
-      <div class="pos-top">
-        <div class="pos-title-block">
-          <h3>[1호] 현대글로비스</h3>
-          <p>086280.KS · 산업재 / 스마트 모빌리티 인프라</p>
-        </div>
-        <div class="pos-action-badge">BUY / HOLD</div>
-      </div>
+  <section class="card">
+    <div class="card-hd"><h2>누적 비교</h2><span class="tiny">12-12 (토) 시작</span></div>
+    <svg viewBox="0 0 340 76" class="spark" role="img" aria-label="누적 비교 시작점"><line x1="6" y1="38.0" x2="334" y2="38.0" class="sp-base"/><circle cx="10" cy="38.0" r="3.5" class="sp-e6"/></svg>
+    <div class="legend"><span class="lg">E6</span><span class="lg ks">코스피</span>
+      <span class="right">초과 +0.00%p</span></div>
+  </section>
 
-      <div class="pos-stats-grid">
-        <div class="pos-stat-item">
-          <span class="lbl">편입일자</span>
-          <span class="val">2026-08-31</span>
-        </div>
-        <div class="pos-stat-item">
-          <span class="lbl">실질 Alpha</span>
-          <span class="val" style="color: var(--accent-green);">+28.39%p</span>
-        </div>
-        <div class="pos-stat-item">
-          <span class="lbl">편입가 / 현재가</span>
-          <span class="val">207.5k / 213.0k</span>
-        </div>
-        <div class="pos-stat-item">
-          <span class="lbl">목표가 (상승여력)</span>
-          <span class="val">280.0k (+31.46%)</span>
-        </div>
-      </div>
+  <section class="card">
+    <div class="card-hd"><h2>규칙</h2><span class="tiny">v1.0 동결</span></div>
+    <dl>
+      <div><dt>1R</dt><dd>25,000원 · 첫 20거래</dd></div>
+      <div><dt>진입</dt><dd>60일 리더가 MA5 아래로 2일 눌림</dd></div>
+      <div><dt>청산</dt><dd>손절 −2ATR · 목표 +3R · 트레일 2.5ATR</dd></div>
+      <div><dt>한도</dt><dd>3종목 · 12거래일 · 1주 ≤ 계좌 25%</dd></div>
+      <div><dt>국면</dt><dd>MA200 아래면 신규 0 · 보유 청산</dd></div>
+    </dl>
+  </section>
 
-      <div class="catalyst-box">
-        <h4>🎯 3대 핵심 Catalyst 진행 현황</h4>
-        
-        <div class="cat-item">
-          <div class="cat-head">
-            <span class="cat-name">① 지배구조 개편 핵심 창구</span>
-            <span class="cat-status">ON TRACK (85%)</span>
-          </div>
-          <div class="cat-bar-bg"><div class="cat-bar-fill" style="width: 85%;"></div></div>
-        </div>
+  <section class="card">
+    <div class="card-hd"><h2>게이트가 열리면</h2><span class="tiny">2026-12-11 종가</span></div>
+    <div class="wrow"><div><div class="wname">삼성E&amp;A</div><div class="wcode">028050</div></div><div class="wright"><div class="wp">65,600</div><div class="wr60">60일 +30.7%</div></div></div><div class="wrow"><div><div class="wname">셀트리온</div><div class="wcode">068270</div></div><div class="wright"><div class="wp">218,500</div><div class="wr60">60일 +23.4%</div></div></div><div class="wrow"><div><div class="wname">HMM</div><div class="wcode">011200</div></div><div class="wright"><div class="wp">23,900</div><div class="wr60">60일 +13.3%</div></div></div>
+    <p class="foot-note">게이트가 열린 날 그 종가로 다시 계산합니다. 지금 사라는 뜻이 아닙니다.</p>
+  </section>
 
-        <div class="cat-item">
-          <div class="cat-head">
-            <span class="cat-name">② 보스턴다이내믹스 IPO & RaaS</span>
-            <span class="cat-status">ON TRACK (75%)</span>
-          </div>
-          <div class="cat-bar-bg"><div class="cat-bar-fill" style="width: 75%;"></div></div>
-        </div>
+  <section class="card">
+    <div class="card-hd"><h2>기록</h2><span class="tiny">2026-12-12 23:00</span></div>
+    <dl>
+      <div><dt>스냅샷</dt><dd class="mono">38de6b3d24ee699b</dd></div>
+      <div><dt>비트코인</dt><dd>접수 (블록 대기)</dd></div>
+      <div><dt>완결 거래</dt><dd>0건</dd></div>
+      <div><dt>검증</dt><dd class="mono">python3 verify.py</dd></div>
+    </dl>
+    <p class="foot-note">아직 거래 0건 — 게이트가 열린 뒤 첫 기록이 남습니다. 정산마다 스냅샷 해시를 체인으로 잇고 비트코인에 앵커링합니다.</p>
+  </section>
 
-        <div class="cat-item">
-          <div class="cat-head">
-            <span class="cat-name">③ PCTC 해상운송 고마진 & 주주환원</span>
-            <span class="cat-status">STRONG (90%)</span>
-          </div>
-          <div class="cat-bar-bg"><div class="cat-bar-fill" style="width: 90%;"></div></div>
-        </div>
-      </div>
-
-      <a href="https://blog.naver.com/" target="_blank" class="report-btn">
-        📝 동훈 님의 심층 기업 분석 리포트 원문 읽기 ➔
-      </a>
-    </div>
-
-    <!-- Trust Phases & Verification -->
-    <div class="section-title">🕒 신뢰 구간 (Trust Phases)</div>
-    <div class="trust-card">
-      <div class="phase-row">
-        <span class="phase-tag p1">PHASE 1</span>
-        <div class="phase-body">
-          <strong>2026-08-31 ~ 11-11 · 초기 기록 이관</strong>
-          <span>트랙 레코드 이관 후 전 구간 KRX 정규장 확정 종가로 통일 (2026-11-26 소급 봉인)</span>
-        </div>
-      </div>
-      <div class="phase-row">
-        <span class="phase-tag p2">PHASE 2</span>
-        <div class="phase-body">
-          <strong>2026-11-11 ~ 11-25 · 자동 정산</strong>
-          <span>매일 23:00 KST 정산 + 3중 시세 교차검증 (다음금융·Yahoo·네이버)</span>
-        </div>
-      </div>
-      <div class="phase-row">
-        <span class="phase-tag p3">PHASE 3</span>
-        <div class="phase-body">
-          <strong>2026-11-26 ~ · 암호학적 봉인</strong>
-          <span>스냅샷 SHA-256 해시 체인 + OpenTimestamps 블록체인 타임스탬프 + 정산 직후 자동 재현 검증</span>
-        </div>
-      </div>
-
-      <div class="verify-box">
-        <div class="verify-title">🔍 누구나 직접 검증</div>
-        <code>git clone https://github.com/hoon4056/equity-research-portfolio.git
-cd equity-research-portfolio
-python3 verify.py</code>
-        <div class="verify-note">
-          원값에서 수익률·Alpha·MDD·Beta·IR을 처음부터 재계산해 이 화면의 수치와 대조하고,
-          일별 스냅샷 SHA-256 해시 체인과 OpenTimestamps 증명까지 한 번에 확인합니다.
-          Phase 1~2는 2026-11-26 소급 봉인, Phase 3부터는 정산 당일 봉인입니다.
-        </div>
-        <a href="https://github.com/hoon4056/equity-research-portfolio/blob/main/verify.py" target="_blank">verify.py 소스 보기 ➔</a>
-      </div>
-    </div>
-
-    <!-- Audit Footer -->
-    <footer>
-      🛡️ <strong>불변 감사 로그 (Immutable Audit Trail)</strong><br>
-      Verified Git Commit SHA: <code>a61cb45</code> · Source: KRX 공식 종가 검산<br>
-      일별 스냅샷 SHA-256 해시 체인 · OpenTimestamps 블록체인 봉인 (<code>audit/</code>)<br>
-      <a href="https://github.com/hoon4056/equity-research-portfolio" target="_blank">hoon4056/equity-research-portfolio</a>
-    </footer>
-  </div>
-
-  <script>
-    let chartInstance = null;
-    let seriesData = [];
-
-    // Historical Performance Series (59 Trading Days)
-    fetch('data/performance_series.json')
-      .then(res => res.json())
-      .then(data => {
-        seriesData = data;
-        renderRebasedChart();
-      })
-      .catch(err => {
-        // Fallback series
-        seriesData = [
-  {"date": "2026-08-31", "glovis_rebased": 100.0, "kospi_rebased": 100.0, "glovis_drawdown_pct": 0.0, "kospi_drawdown_pct": 0.0},
-  {"date": "2026-09-01", "glovis_rebased": 100.96, "kospi_rebased": 100.23, "glovis_drawdown_pct": 0.0, "kospi_drawdown_pct": 0.0},
-  {"date": "2026-09-02", "glovis_rebased": 93.98, "kospi_rebased": 96.23, "glovis_drawdown_pct": -6.92, "kospi_drawdown_pct": -3.99},
-  {"date": "2026-09-03", "glovis_rebased": 97.35, "kospi_rebased": 96.47, "glovis_drawdown_pct": -3.58, "kospi_drawdown_pct": -3.75},
-  {"date": "2026-09-04", "glovis_rebased": 99.28, "kospi_rebased": 98.05, "glovis_drawdown_pct": -1.67, "kospi_drawdown_pct": -2.17},
-  {"date": "2026-09-07", "glovis_rebased": 101.2, "kospi_rebased": 102.57, "glovis_drawdown_pct": 0.0, "kospi_drawdown_pct": 0.0},
-  {"date": "2026-09-08", "glovis_rebased": 97.83, "kospi_rebased": 101.97, "glovis_drawdown_pct": -3.33, "kospi_drawdown_pct": -0.58},
-  {"date": "2026-09-09", "glovis_rebased": 97.59, "kospi_rebased": 103.4, "glovis_drawdown_pct": -3.57, "kospi_drawdown_pct": 0.0},
-  {"date": "2026-09-10", "glovis_rebased": 98.31, "kospi_rebased": 103.14, "glovis_drawdown_pct": -2.86, "kospi_drawdown_pct": -0.25},
-  {"date": "2026-09-11", "glovis_rebased": 100.48, "kospi_rebased": 101.32, "glovis_drawdown_pct": -0.71, "kospi_drawdown_pct": -2.01},
-  {"date": "2026-09-14", "glovis_rebased": 99.76, "kospi_rebased": 98.01, "glovis_drawdown_pct": -1.43, "kospi_drawdown_pct": -5.21},
-  {"date": "2026-09-15", "glovis_rebased": 98.55, "kospi_rebased": 97.17, "glovis_drawdown_pct": -2.62, "kospi_drawdown_pct": -6.02},
-  {"date": "2026-09-16", "glovis_rebased": 96.63, "kospi_rebased": 98.5, "glovis_drawdown_pct": -4.52, "kospi_drawdown_pct": -4.73},
-  {"date": "2026-09-17", "glovis_rebased": 99.28, "kospi_rebased": 98.47, "glovis_drawdown_pct": -1.9, "kospi_drawdown_pct": -4.77},
-  {"date": "2026-09-18", "glovis_rebased": 98.07, "kospi_rebased": 101.09, "glovis_drawdown_pct": -3.1, "kospi_drawdown_pct": -2.23},
-  {"date": "2026-09-21", "glovis_rebased": 97.83, "kospi_rebased": 102.75, "glovis_drawdown_pct": -3.33, "kospi_drawdown_pct": -0.62},
-  {"date": "2026-09-22", "glovis_rebased": 97.83, "kospi_rebased": 102.9, "glovis_drawdown_pct": -3.33, "kospi_drawdown_pct": -0.48},
-  {"date": "2026-09-23", "glovis_rebased": 94.89, "kospi_rebased": 103.83, "glovis_drawdown_pct": -6.24, "kospi_drawdown_pct": 0.0},
-  {"date": "2026-09-28", "glovis_rebased": 95.95, "kospi_rebased": 101.02, "glovis_drawdown_pct": -5.19, "kospi_drawdown_pct": -2.7},
-  {"date": "2026-09-29", "glovis_rebased": 95.18, "kospi_rebased": 100.74, "glovis_drawdown_pct": -5.95, "kospi_drawdown_pct": -2.97},
-  {"date": "2026-09-30", "glovis_rebased": 94.84, "kospi_rebased": 100.26, "glovis_drawdown_pct": -6.29, "kospi_drawdown_pct": -3.43},
-  {"date": "2026-10-01", "glovis_rebased": 95.61, "kospi_rebased": 102.22, "glovis_drawdown_pct": -5.52, "kospi_drawdown_pct": -1.55},
-  {"date": "2026-10-02", "glovis_rebased": 97.11, "kospi_rebased": 102.69, "glovis_drawdown_pct": -4.05, "kospi_drawdown_pct": -1.09},
-  {"date": "2026-10-06", "glovis_rebased": 96.87, "kospi_rebased": 101.78, "glovis_drawdown_pct": -4.29, "kospi_drawdown_pct": -1.97},
-  {"date": "2026-10-07", "glovis_rebased": 90.6, "kospi_rebased": 99.76, "glovis_drawdown_pct": -10.48, "kospi_drawdown_pct": -3.91},
-  {"date": "2026-10-08", "glovis_rebased": 88.14, "kospi_rebased": 97.15, "glovis_drawdown_pct": -12.9, "kospi_drawdown_pct": -6.43},
-  {"date": "2026-10-12", "glovis_rebased": 87.66, "kospi_rebased": 93.61, "glovis_drawdown_pct": -13.38, "kospi_drawdown_pct": -9.84},
-  {"date": "2026-10-13", "glovis_rebased": 87.04, "kospi_rebased": 88.49, "glovis_drawdown_pct": -14.0, "kospi_drawdown_pct": -14.77},
-  {"date": "2026-10-14", "glovis_rebased": 88.96, "kospi_rebased": 88.11, "glovis_drawdown_pct": -12.1, "kospi_drawdown_pct": -15.14},
-  {"date": "2026-10-15", "glovis_rebased": 85.45, "kospi_rebased": 81.44, "glovis_drawdown_pct": -15.57, "kospi_drawdown_pct": -21.56},
-  {"date": "2026-10-16", "glovis_rebased": 90.17, "kospi_rebased": 83.11, "glovis_drawdown_pct": -10.9, "kospi_drawdown_pct": -19.95},
-  {"date": "2026-10-19", "glovis_rebased": 91.81, "kospi_rebased": 84.57, "glovis_drawdown_pct": -9.29, "kospi_drawdown_pct": -18.54},
-  {"date": "2026-10-20", "glovis_rebased": 88.39, "kospi_rebased": 81.42, "glovis_drawdown_pct": -12.67, "kospi_drawdown_pct": -21.58},
-  {"date": "2026-10-21", "glovis_rebased": 88.34, "kospi_rebased": 84.1, "glovis_drawdown_pct": -12.71, "kospi_drawdown_pct": -19.0},
-  {"date": "2026-10-22", "glovis_rebased": 85.83, "kospi_rebased": 81.14, "glovis_drawdown_pct": -15.19, "kospi_drawdown_pct": -21.85},
-  {"date": "2026-10-23", "glovis_rebased": 84.77, "kospi_rebased": 81.38, "glovis_drawdown_pct": -16.24, "kospi_drawdown_pct": -21.62},
-  {"date": "2026-10-26", "glovis_rebased": 84.92, "kospi_rebased": 80.2, "glovis_drawdown_pct": -16.1, "kospi_drawdown_pct": -22.76},
-  {"date": "2026-10-27", "glovis_rebased": 86.94, "kospi_rebased": 82.67, "glovis_drawdown_pct": -14.1, "kospi_drawdown_pct": -20.37},
-  {"date": "2026-10-28", "glovis_rebased": 90.12, "kospi_rebased": 88.16, "glovis_drawdown_pct": -10.95, "kospi_drawdown_pct": -15.09},
-  {"date": "2026-10-29", "glovis_rebased": 90.99, "kospi_rebased": 87.06, "glovis_drawdown_pct": -10.1, "kospi_drawdown_pct": -16.15},
-  {"date": "2026-10-30", "glovis_rebased": 88.58, "kospi_rebased": 84.03, "glovis_drawdown_pct": -12.48, "kospi_drawdown_pct": -19.07},
-  {"date": "2026-11-02", "glovis_rebased": 98.55, "kospi_rebased": 85.91, "glovis_drawdown_pct": -2.62, "kospi_drawdown_pct": -17.26},
-  {"date": "2026-11-03", "glovis_rebased": 96.87, "kospi_rebased": 82.83, "glovis_drawdown_pct": -4.29, "kospi_drawdown_pct": -20.23},
-  {"date": "2026-11-04", "glovis_rebased": 97.35, "kospi_rebased": 83.34, "glovis_drawdown_pct": -3.81, "kospi_drawdown_pct": -19.73},
-  {"date": "2026-11-05", "glovis_rebased": 97.11, "kospi_rebased": 78.94, "glovis_drawdown_pct": -4.05, "kospi_drawdown_pct": -23.97},
-  {"date": "2026-11-06", "glovis_rebased": 95.08, "kospi_rebased": 74.19, "glovis_drawdown_pct": -6.05, "kospi_drawdown_pct": -28.54},
-  {"date": "2026-11-09", "glovis_rebased": 91.23, "kospi_rebased": 73.59, "glovis_drawdown_pct": -9.86, "kospi_drawdown_pct": -29.12},
-  {"date": "2026-11-10", "glovis_rebased": 95.9, "kospi_rebased": 76.82, "glovis_drawdown_pct": -5.24, "kospi_drawdown_pct": -26.01},
-  {"date": "2026-11-11", "glovis_rebased": 96.63, "kospi_rebased": 78.82, "glovis_drawdown_pct": -4.52, "kospi_drawdown_pct": -24.09},
-  {"date": "2026-11-12", "glovis_rebased": 99.04, "kospi_rebased": 78.34, "glovis_drawdown_pct": -2.14, "kospi_drawdown_pct": -24.55},
-  {"date": "2026-11-13", "glovis_rebased": 98.55, "kospi_rebased": 77.57, "glovis_drawdown_pct": -2.62, "kospi_drawdown_pct": -25.28},
-  {"date": "2026-11-16", "glovis_rebased": 99.76, "kospi_rebased": 74.79, "glovis_drawdown_pct": -1.43, "kospi_drawdown_pct": -27.97},
-  {"date": "2026-11-17", "glovis_rebased": 96.87, "kospi_rebased": 72.85, "glovis_drawdown_pct": -4.29, "kospi_drawdown_pct": -29.83},
-  {"date": "2026-11-18", "glovis_rebased": 98.31, "kospi_rebased": 74.3, "glovis_drawdown_pct": -2.86, "kospi_drawdown_pct": -28.44},
-  {"date": "2026-11-19", "glovis_rebased": 98.07, "kospi_rebased": 75.34, "glovis_drawdown_pct": -3.1, "kospi_drawdown_pct": -27.44},
-  {"date": "2026-11-20", "glovis_rebased": 98.55, "kospi_rebased": 71.41, "glovis_drawdown_pct": -2.62, "kospi_drawdown_pct": -31.22},
-  {"date": "2026-11-23", "glovis_rebased": 91.66, "kospi_rebased": 69.04, "glovis_drawdown_pct": -9.43, "kospi_drawdown_pct": -33.5},
-  {"date": "2026-11-24", "glovis_rebased": 99.52, "kospi_rebased": 73.4, "glovis_drawdown_pct": -1.67, "kospi_drawdown_pct": -29.3},
-  {"date": "2026-11-25", "glovis_rebased": 98.8, "kospi_rebased": 68.88, "glovis_drawdown_pct": -2.38, "kospi_drawdown_pct": -33.66},
-  {"date": "2026-11-26", "glovis_rebased": 95.47, "kospi_rebased": 69.08, "glovis_drawdown_pct": -5.67, "kospi_drawdown_pct": -33.47},
-  {"date": "2026-11-27", "glovis_rebased": 97.59, "kospi_rebased": 72.08, "glovis_drawdown_pct": -3.57, "kospi_drawdown_pct": -30.58}
-        ];
-        renderRebasedChart();
-      });
-
-    function renderRebasedChart() {
-      if (chartInstance) chartInstance.destroy();
-      const dates = seriesData.map(d => d.date.substring(5)); // MM-DD
-      const glovis = seriesData.map(d => d.glovis_rebased);
-      const kospi = seriesData.map(d => d.kospi_rebased);
-
-      const options = {
-        series: [
-          { name: '현대글로비스', data: glovis },
-          { name: 'KOSPI 지수', data: kospi }
-        ],
-        chart: {
-          type: 'line',
-          height: 260,
-          toolbar: { show: false },
-          background: 'transparent'
-        },
-        colors: ['#00E599', '#8B949E'],
-        stroke: { width: [3, 1.5], dashArray: [0, 4] },
-        xaxis: {
-          categories: dates,
-          labels: { style: { colors: '#8B949E', fontSize: '10px' } },
-          axisBorder: { show: false },
-          axisTicks: { show: false }
-        },
-        yaxis: {
-          labels: { style: { colors: '#8B949E', fontSize: '10px' } }
-        },
-        grid: { borderColor: '#1F2737', strokeDashArray: 3 },
-        legend: {
-          position: 'top',
-          horizontalAlign: 'right',
-          labels: { colors: '#F0F6FC' },
-          fontSize: '11px'
-        },
-        tooltip: { theme: 'dark' }
-      };
-
-      chartInstance = new ApexCharts(document.querySelector("#chart-area"), options);
-      chartInstance.render();
-    }
-
-    function renderDrawdownChart() {
-      if (chartInstance) chartInstance.destroy();
-      const dates = seriesData.map(d => d.date.substring(5));
-      const glovisDD = seriesData.map(d => d.glovis_drawdown_pct);
-      const kospiDD = seriesData.map(d => d.kospi_drawdown_pct);
-
-      const options = {
-        series: [
-          { name: '글로비스 낙폭', data: glovisDD },
-          { name: 'KOSPI 낙폭', data: kospiDD }
-        ],
-        chart: {
-          type: 'area',
-          height: 260,
-          toolbar: { show: false },
-          background: 'transparent'
-        },
-        colors: ['#2E82FF', '#FF4D5E'],
-        stroke: { width: [2, 1.5] },
-        fill: {
-          type: 'gradient',
-          gradient: { opacityFrom: 0.35, opacityTo: 0.05 }
-        },
-        xaxis: {
-          categories: dates,
-          labels: { style: { colors: '#8B949E', fontSize: '10px' } }
-        },
-        yaxis: {
-          max: 2,
-          min: -35,
-          labels: { style: { colors: '#8B949E', fontSize: '10px' } }
-        },
-        grid: { borderColor: '#1F2737', strokeDashArray: 3 },
-        legend: {
-          position: 'top',
-          horizontalAlign: 'right',
-          labels: { colors: '#F0F6FC' },
-          fontSize: '11px'
-        },
-        tooltip: { theme: 'dark' }
-      };
-
-      chartInstance = new ApexCharts(document.querySelector("#chart-area"), options);
-      chartInstance.render();
-    }
-
-    function switchChart(type) {
-      if (type === 'rebased') {
-        document.getElementById('chart-title').innerText = '누적 수익률 궤적 (100 기준)';
-        document.getElementById('btn-rebased').classList.add('active');
-        document.getElementById('btn-drawdown').classList.remove('active');
-        renderRebasedChart();
-      } else {
-        document.getElementById('chart-title').innerText = 'Underwater 낙폭 차트 (MDD)';
-        document.getElementById('btn-drawdown').classList.add('active');
-        document.getElementById('btn-rebased').classList.remove('active');
-        renderDrawdownChart();
-      }
-    }
-  </script>
+  <footer>
+    <p>재량 판단(재료·심리)으로 낸 주문은 이 성과에 합산하지 않습니다.</p>
+    <p>E6는 2020~2026 검증에서 7기준 중 6개를 통과했습니다(민감도 1개 미달). 과거 성과는 미래를 보장하지 않습니다.</p>
+  </footer>
+</main>
 </body>
 </html>
