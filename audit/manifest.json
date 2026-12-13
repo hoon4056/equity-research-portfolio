@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T08:24:39+09:00",
+  "generated_at": "2026-12-13T23:05:54+09:00",
   "date": "2026-12-13",
   "price_date": "2026-12-11",
   "seq": 1,
@@ -13,5 +13,9 @@
   "gate": "CLOSED",
   "positions": 0,
   "ots": "stamped",
-  "bitcoin_blocks": []
+  "bitcoin_blocks": [
+    979948,
+    979886,
+    979887
+  ]
 }

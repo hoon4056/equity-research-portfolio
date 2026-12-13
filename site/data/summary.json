@@ -92,11 +92,15 @@
     "date": "2026-12-13",
     "sha256": "088120ca8183b9ae7fa90f11557671c15d42bdaabd7b284e5627eeba6af02983",
     "status": "stamped",
-    "ots": "접수 (블록 대기)",
-    "blocks": [],
+    "ots": "블록 979,948",
+    "blocks": [
+      979948,
+      979886,
+      979887
+    ],
     "sealed_at": "2026-12-13T08:24:35+09:00"
   },
   "settle_time": "23:00",
-  "generated_at": "2026-12-13T08:26:20+09:00",
+  "generated_at": "2026-12-13T23:05:54+09:00",
   "verify_cmd": "python3 verify.py"
 }
