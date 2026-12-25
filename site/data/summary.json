@@ -11,8 +11,8 @@
   "manager": "이동훈",
   "inception": "2026-12-12",
   "initial_capital": 2495760.0,
-  "as_of": "2026-12-22",
-  "price_date": "2026-12-22",
+  "as_of": "2026-12-23",
+  "price_date": "2026-12-23",
   "nav": 2495760.0,
   "cash": 2495760.0,
   "cash_pct": 100.0,
@@ -20,15 +20,15 @@
   "twr": 0.0,
   "bench": {
     "name": "코스피",
-    "close": 5173.41,
-    "norm": 1021.54,
-    "ret": 0.02154
+    "close": 5223.44,
+    "norm": 1031.42,
+    "ret": 0.03142
   },
-  "alpha": -0.02154,
+  "alpha": -0.03142,
   "gate": {
-    "close": 5173.41,
-    "dist": -0.201965,
-    "ma200": 6482.69,
+    "close": 5223.44,
+    "dist": -0.194329,
+    "ma200": 6483.34,
     "state": "CLOSED"
   },
   "positions": [],
@@ -45,14 +45,17 @@
   "realized_r": 0.0,
   "watch": [
     {
-      "close": 71300.0,
-      "hits": 6,
-      "name": "삼성E&A",
-      "r60": 0.4375,
-      "symbol": "028050"
+      "atr": 5972.59,
+      "close": 97900.0,
+      "name": "LG씨엔에스",
+      "r2": -0.014099,
+      "r60": 0.404591,
+      "stop": 85954.83,
+      "symbol": "064400",
+      "target": 133735.51
     }
   ],
-  "watch_source": "near",
+  "watch_source": "signal",
   "series": [
     {
       "date": "2026-12-12",
@@ -98,17 +101,22 @@
       "date": "2026-12-22",
       "twr": 0.0,
       "bench": 0.02154
+    },
+    {
+      "date": "2026-12-23",
+      "twr": 0.0,
+      "bench": 0.03142
     }
   ],
   "seal": {
-    "date": "2026-12-22",
-    "sha256": "cb66161ce4591e31a5f6190547ae07771d01fdb838ca3a4ed972de72f3bfdfeb",
+    "date": "2026-12-23",
+    "sha256": "5b66586fbaaa81a68a18e114f8d2d3a085adf32beb98378dff4f1aea08e7e377",
     "status": "stamped",
     "ots": "접수 (블록 대기)",
     "blocks": [],
-    "sealed_at": "2026-12-22T23:07:29+09:00"
+    "sealed_at": "2026-12-25T13:11:41+09:00"
   },
   "settle_time": "23:00",
-  "generated_at": "2026-12-22T23:07:32+09:00",
+  "generated_at": "2026-12-25T13:11:45+09:00",
   "verify_cmd": "python3 verify.py"
 }

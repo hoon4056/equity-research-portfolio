@@ -1,0 +1,47 @@
+{
+  "bench": {
+    "close": 5223.44,
+    "norm": 1031.42,
+    "ret": 0.03142,
+    "symbol": "KOSPI"
+  },
+  "cash": 2495760.0,
+  "counts": {
+    "history": 10,
+    "journal": 13,
+    "orders": 0,
+    "signals": 1,
+    "trades": 0
+  },
+  "date": "2026-12-23",
+  "day_ret": 0.0,
+  "engine": {
+    "book_sha256": "6257a2d24479573745f19c2a60761aecd6a672cc5771871b0fd3abbc3a9d89eb",
+    "config_sha256": "b72c3de66d778242b309406d7b517ed0899da30cd1ecae302f4876d132c4480c",
+    "market_sha256": "a92c5e2def5b5efa7b53b77c811ad417c900b0f582737940742530e8b23ed213",
+    "settle_sha256": "37577002f8f68bef5435177675a3326fbc1c9a58950178f38168d131c9ef8b53"
+  },
+  "files": {
+    "data/idx/KOSPI.csv": "1504cb56acbc368a28ce385b61934c1d0414fb9646ea1a7b24684add0be91db9"
+  },
+  "gate": {
+    "close": 5223.44,
+    "dist": -0.194329,
+    "ma200": 6483.34,
+    "ma50": 5305.04,
+    "state": "CLOSED"
+  },
+  "heads": {
+    "history": "888adf255cd9a084029cd23dece13e834c45182e8a95f7dbf8a577ca609dcef0",
+    "journal": "4680385ba74befee39d121e2fa2d49a24ca6cd3e5bbc1301a4c6ea3d4a44e367",
+    "trades": "GENESIS"
+  },
+  "nav": 2495760.0,
+  "open_risk_r": 0.0,
+  "ots": null,
+  "positions": [],
+  "price_date": "2026-12-23",
+  "realized_r": 0.0,
+  "seq": 9,
+  "twr": 0.0
+}
