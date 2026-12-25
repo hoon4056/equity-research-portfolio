@@ -11,8 +11,8 @@
   "manager": "이동훈",
   "inception": "2026-12-12",
   "initial_capital": 2495760.0,
-  "as_of": "2026-12-22",
-  "price_date": "2026-12-22",
+  "as_of": "2026-12-24",
+  "price_date": "2026-12-24",
   "nav": 2495760.0,
   "cash": 2495760.0,
   "cash_pct": 100.0,
@@ -20,15 +20,15 @@
   "twr": 0.0,
   "bench": {
     "name": "코스피",
-    "close": 5173.41,
-    "norm": 1021.54,
-    "ret": 0.02154
+    "close": 5246.43,
+    "norm": 1035.96,
+    "ret": 0.03596
   },
-  "alpha": -0.02154,
+  "alpha": -0.03596,
   "gate": {
-    "close": 5173.41,
-    "dist": -0.201965,
-    "ma200": 6482.69,
+    "close": 5246.43,
+    "dist": -0.190572,
+    "ma200": 6481.65,
     "state": "CLOSED"
   },
   "positions": [],
@@ -45,14 +45,17 @@
   "realized_r": 0.0,
   "watch": [
     {
-      "close": 71300.0,
-      "hits": 6,
+      "atr": 3227.77,
+      "close": 71100.0,
       "name": "삼성E&A",
-      "r60": 0.4375,
-      "symbol": "028050"
+      "r2": -0.002805,
+      "r60": 0.489005,
+      "stop": 64644.45,
+      "symbol": "028050",
+      "target": 90466.65
     }
   ],
-  "watch_source": "near",
+  "watch_source": "signal",
   "series": [
     {
       "date": "2026-12-12",
@@ -98,17 +101,27 @@
       "date": "2026-12-22",
       "twr": 0.0,
       "bench": 0.02154
+    },
+    {
+      "date": "2026-12-23",
+      "twr": 0.0,
+      "bench": 0.03142
+    },
+    {
+      "date": "2026-12-24",
+      "twr": 0.0,
+      "bench": 0.03596
     }
   ],
   "seal": {
-    "date": "2026-12-22",
-    "sha256": "cb66161ce4591e31a5f6190547ae07771d01fdb838ca3a4ed972de72f3bfdfeb",
+    "date": "2026-12-24",
+    "sha256": "e2a7f7bcad509a7dc3873e6bf5525b50158a0a077ebcaf89e22b66b8cdb6830e",
     "status": "stamped",
     "ots": "접수 (블록 대기)",
     "blocks": [],
-    "sealed_at": "2026-12-22T23:07:29+09:00"
+    "sealed_at": "2026-12-25T13:11:54+09:00"
   },
   "settle_time": "23:00",
-  "generated_at": "2026-12-22T23:07:32+09:00",
+  "generated_at": "2026-12-25T13:11:58+09:00",
   "verify_cmd": "python3 verify.py"
 }
