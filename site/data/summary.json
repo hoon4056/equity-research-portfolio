@@ -123,8 +123,10 @@
     "snapshot": "audit/snapshots/2026-12-25-c1.json",
     "sha256": "a6e7d21e2f2bd8887c4f71161a3b93eda490d7291f0d70966a6aad455f3689cf",
     "status": "stamped",
-    "ots": "접수 (블록 대기)",
-    "blocks": [],
+    "ots": "블록 981,652",
+    "blocks": [
+      981652
+    ],
     "sealed_at": "2026-12-26T14:45:23+09:00",
     "kind": "correction"
   },
@@ -136,6 +138,6 @@
     }
   ],
   "settle_time": "23:00",
-  "generated_at": "2026-12-26T14:49:12+09:00",
+  "generated_at": "2026-12-26T23:09:08+09:00",
   "verify_cmd": "python3 verify.py"
 }
