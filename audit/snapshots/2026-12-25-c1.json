@@ -1,0 +1,95 @@
+{
+  "bench": {
+    "close": 5246.43,
+    "norm": 1035.96,
+    "ret": 0.03596,
+    "symbol": "KOSPI"
+  },
+  "cash": 2495760.0,
+  "correction": {
+    "corrects_journal_hash": "bf97e543c8feb5b7c3656f7dc7f1adf51e344803eba4ab7284119937d34eabf2",
+    "corrects_journal_seq": 14,
+    "data_restore": {
+      "by_date": {
+        "2026-12-23": 61,
+        "2026-12-24": 56
+      },
+      "overwritten_by": "4f06e4c (prices.update · 네이버 siseJson)",
+      "restored_from": "6dfa904 (Daum KRX 확정치)",
+      "rows": 117,
+      "symbols": 65,
+      "verified_rows": 130
+    },
+    "journal_hash": "f509810eff8fe44b9765ec23e44fa8ae189cc1b3e83b7acb51d0575fc7393f2e",
+    "journal_seq": 15,
+    "scan": {
+      "near": [
+        {
+          "close": 212000.0,
+          "hits": 6,
+          "name": "셀트리온",
+          "r60": 0.184358,
+          "symbol": "068270"
+        }
+      ],
+      "price_date": "2026-12-24",
+      "signals": [
+        {
+          "atr": 3227.77,
+          "close": 71100.0,
+          "name": "삼성E&A",
+          "r2": -0.002805,
+          "r60": 0.489005,
+          "stop": 64644.45,
+          "symbol": "028050",
+          "target": 90466.65
+        }
+      ]
+    }
+  },
+  "counts": {
+    "history": 12,
+    "journal": 16,
+    "orders": 0,
+    "signals": 1,
+    "trades": 0
+  },
+  "date": "2026-12-25",
+  "day_ret": 0.0,
+  "engine": {
+    "book_sha256": "6257a2d24479573745f19c2a60761aecd6a672cc5771871b0fd3abbc3a9d89eb",
+    "config_sha256": "b72c3de66d778242b309406d7b517ed0899da30cd1ecae302f4876d132c4480c",
+    "market_sha256": "a92c5e2def5b5efa7b53b77c811ad417c900b0f582737940742530e8b23ed213",
+    "settle_sha256": "37577002f8f68bef5435177675a3326fbc1c9a58950178f38168d131c9ef8b53"
+  },
+  "files": {
+    "data/idx/KOSPI.csv": "1504cb56acbc368a28ce385b61934c1d0414fb9646ea1a7b24684add0be91db9"
+  },
+  "gate": {
+    "close": 5246.43,
+    "dist": -0.190572,
+    "ma200": 6481.65,
+    "ma50": 5298.88,
+    "state": "CLOSED"
+  },
+  "heads": {
+    "history": "20a8bfbb37417ee930d014bf7682f45dc8b4932684754fe401fdff72961dbcdd",
+    "journal": "f509810eff8fe44b9765ec23e44fa8ae189cc1b3e83b7acb51d0575fc7393f2e",
+    "trades": "GENESIS"
+  },
+  "kind": "correction",
+  "nav": 2495760.0,
+  "open_risk_r": 0.0,
+  "ots": null,
+  "positions": [],
+  "price_date": "2026-12-24",
+  "realized_r": 0.0,
+  "revision": 1,
+  "seq": 12,
+  "supersedes": {
+    "seq": 11,
+    "sha256": "1ab6990ef119b67cb24aab2e64ddbd15bc0897129430312172057d1051a062ba",
+    "snapshot": "audit/snapshots/2026-12-25.json"
+  },
+  "twr": 0.0
+}

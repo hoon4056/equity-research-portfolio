@@ -1,17 +1,25 @@
 {
-  "generated_at": "2026-12-25T23:06:38+09:00",
+  "generated_at": "2026-12-26T14:45:31+09:00",
   "date": "2026-12-25",
   "price_date": "2026-12-24",
-  "seq": 11,
-  "snapshot": "audit/snapshots/2026-12-25.json",
-  "snapshot_sha256": "1ab6990ef119b67cb24aab2e64ddbd15bc0897129430312172057d1051a062ba",
+  "seq": 12,
+  "snapshot": "audit/snapshots/2026-12-25-c1.json",
+  "snapshot_sha256": "a6e7d21e2f2bd8887c4f71161a3b93eda490d7291f0d70966a6aad455f3689cf",
   "history_hash": "20a8bfbb37417ee930d014bf7682f45dc8b4932684754fe401fdff72961dbcdd",
-  "journal_hash": "bf97e543c8feb5b7c3656f7dc7f1adf51e344803eba4ab7284119937d34eabf2",
+  "journal_hash": "f509810eff8fe44b9765ec23e44fa8ae189cc1b3e83b7acb51d0575fc7393f2e",
   "nav": 2495760.0,
   "twr": 0.0,
   "bench_ret": 0.03596,
   "gate": "CLOSED",
   "positions": 0,
   "ots": "stamped",
-  "bitcoin_blocks": []
+  "bitcoin_blocks": [],
+  "correction": {
+    "kind": "correction",
+    "revision": 1,
+    "supersedes_snapshot": "audit/snapshots/2026-12-25.json",
+    "supersedes_sha256": "1ab6990ef119b67cb24aab2e64ddbd15bc0897129430312172057d1051a062ba",
+    "journal_seq": 15,
+    "corrects_journal_seq": 14
+  }
 }

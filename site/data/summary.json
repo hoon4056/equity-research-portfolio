@@ -46,13 +46,13 @@
   "watch": [
     {
       "atr": 3227.77,
-      "close": 70900.0,
+      "close": 71100.0,
       "name": "삼성E&A",
-      "r2": -0.00561,
-      "r60": 0.484817,
-      "stop": 64444.45,
+      "r2": -0.002805,
+      "r60": 0.489005,
+      "stop": 64644.45,
       "symbol": "028050",
-      "target": 90266.65
+      "target": 90466.65
     }
   ],
   "watch_source": "signal",
@@ -120,13 +120,22 @@
   ],
   "seal": {
     "date": "2026-12-25",
-    "sha256": "1ab6990ef119b67cb24aab2e64ddbd15bc0897129430312172057d1051a062ba",
+    "snapshot": "audit/snapshots/2026-12-25-c1.json",
+    "sha256": "a6e7d21e2f2bd8887c4f71161a3b93eda490d7291f0d70966a6aad455f3689cf",
     "status": "stamped",
     "ots": "접수 (블록 대기)",
     "blocks": [],
-    "sealed_at": "2026-12-25T23:06:35+09:00"
+    "sealed_at": "2026-12-26T14:45:23+09:00",
+    "kind": "correction"
   },
+  "corrections": [
+    {
+      "seq": 15,
+      "date": "2026-12-25",
+      "summary": "신호 후보 수치 정정 — 삼성E&A 12-24 종가 70,900 → 71,100(KRX 확정). 손절 64,644.45 · 목표 90,466.65 · 60일 +48.90%. 결정·게이트·신호 수·NAV·TWR 불변."
+    }
+  ],
   "settle_time": "23:00",
-  "generated_at": "2026-12-25T23:06:38+09:00",
+  "generated_at": "2026-12-26T14:45:31+09:00",
   "verify_cmd": "python3 verify.py"
 }

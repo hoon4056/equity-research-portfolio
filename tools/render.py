@@ -24,6 +24,25 @@ WEEKDAY = ["월", "화", "수", "목", "금", "토", "일"]
 
 
 # ------------------------------------------------------------------ 수집
+def effective_scan(journal: list[dict]) -> dict:
+    """마지막 signal_scan. 뒤에 붙은 correction 이 그 스캔을 정정했으면 정정값으로 덮어쓴다.
+
+    원래 기록은 지우지 않는다 — 정정 레코드(`corrects.journal_seq`)가 가리키는 스캔만 화면에 반영한다.
+    """
+    last = next((j for j in reversed(journal) if j.get("type") == "signal_scan"), {})
+    if not last:
+        return {}
+    scan = dict(last)
+    for c in journal:
+        if c.get("type") != "correction":
+            continue
+        if (c.get("corrects") or {}).get("journal_seq") == last.get("seq") and c.get("candidates") is not None:
+            scan["candidates"] = c["candidates"]
+            if c.get("near") is not None:
+                scan["near"] = c["near"]
+    return scan
+
+
 def gather() -> dict:
     cfg = C.load_config()
     history = C.read_jsonl(C.HISTORY_PATH)
@@ -34,7 +53,7 @@ def gather() -> dict:
     if not history:
         raise SystemExit("forward/history.jsonl 이 비어 있다 — tools/init_book.py 먼저")
     state = book.build_state(trades, cfg)
-    last_scan = next((j for j in reversed(journal) if j.get("type") == "signal_scan"), {})
+    last_scan = effective_scan(journal)
     seal = next((s for s in reversed(seals) if s.get("date") == history[-1]["date"]), None)
     return {"cfg": cfg, "history": history, "journal": journal, "trades": trades,
             "state": state, "scan": last_scan, "seal": seal, "manifest": manifest,
@@ -196,9 +215,13 @@ def summary(g: dict) -> dict:
         "watch_source": source,
         "series": [{"date": x["date"], "twr": float(x["twr"]), "bench": float(x["bench"]["ret"])}
                    for x in history],
-        "seal": {"date": seal.get("date"), "sha256": seal.get("sha256"),
+        "seal": {"date": seal.get("date"), "snapshot": seal.get("snapshot"), "sha256": seal.get("sha256"),
                  "status": seal.get("status"), "ots": ots, "blocks": blocks,
-                 "sealed_at": seal.get("sealed_at")},
+                 "sealed_at": seal.get("sealed_at"), "kind": seal.get("kind", "settle")},
+        "corrections": [{"seq": c.get("seq"), "date": c.get("date"),
+                         "summary": c.get("summary") or c.get("note") or ""}
+                        for c in g["journal"]
+                        if c.get("type") == "correction" and c.get("corrects")],
         "settle_time": cfg["settle_time"],
         "generated_at": C.iso_now(),
         "verify_cmd": "python3 verify.py",
@@ -266,11 +289,13 @@ def factsheet(s: dict) -> str:
     a("")
     a("## 5. 무결성")
     a("")
-    a(f"- 마지막 스냅샷: `audit/snapshots/{s['seal']['date']}.json`")
+    a(f"- 마지막 스냅샷: `{s['seal'].get('snapshot') or ('audit/snapshots/' + str(s['seal']['date']) + '.json')}`")
     a(f"- SHA-256: `{s['seal']['sha256']}`")
     a(f"- OpenTimestamps: {s['seal']['ots']}")
     a("- 기준선 정정: 2026-12-13 원금 2,500,000원(임시) → 2,495,760원(M-STOCK 주문가능금액 실측). "
       "이전 봉인본·OTS 증명은 `audit/superseded/2026-12-12-baseline-2500000/` 에 그대로 보존.")
+    for c in s.get("corrections") or []:
+        a(f"- 정정({c['date']}, journal seq {c['seq']}): {c['summary']}")
     a(f"- 검증: `{s['verify_cmd']}` — 체결 원장에서 NAV를 다시 계산해 정산·화면·봉인과 대조한다.")
     a("")
     a(f"_생성 {s['generated_at']} · 이 문서는 정산이 자동 갱신한다._")

@@ -13,7 +13,9 @@
   3. 체인   : journal · history · trades · audit/hash_chain 의 해시 체인 연속성
   4. 봉인   : audit/snapshots/*.json 의 SHA-256이 체인·seals.jsonl 과 일치하고, .ots 증명이 그 파일과 맞는지
   5. 표기   : index.html · site/index.html · site/data/summary.json · factsheet.md 의 수치가 재계산 값과 일치
-  6. 시세   : --prices 일 때만. 마지막 코스피 종가를 네이버 모바일 API·야후와 대조.
+  6. 시세 정합: journal 의 신호 스캔(후보·근접) 종가·지표를 CSV 원자료에서 다시 계산해 기록과 대조
+              (correction 레코드가 대체한다고 밝힌 스캔은 제외 — 정정 기록 자체는 대조한다)
+  7. 시세   : --prices 일 때만. 마지막 코스피 종가를 네이버 모바일 API·야후와 대조.
 
 종료코드: 0 = 전체 통과 / 1 = 불일치 / 2 = 검증 불가(파일 누락)
 """
@@ -173,7 +175,18 @@ def check_seals(rep: Report) -> None:
     s = rep.section("4. 봉인 — 스냅샷 SHA-256 · OpenTimestamps")
     import timestamp as OTS
     chain = C.read_jsonl(C.HASH_CHAIN_PATH)
-    seals = {x["date"]: x for x in C.read_jsonl(C.SEALS_PATH)}
+    seals = C.read_jsonl(C.SEALS_PATH)
+
+    def seal_for(date: str, digest: str):
+        """그 스냅샷(날짜·SHA-256)에 대한 seals.jsonl 의 마지막 기록.
+
+        같은 날짜에도 봉인 기록이 여럿일 수 있다 — 접수→블록 승격, 그리고 correction 스냅샷.
+        날짜만으로 고르면 원본 봉인이 다른 파일의 해시와 어긋난 것처럼 보이므로 sha256 까지 맞춘다.
+        """
+        hits = [x for x in seals if x.get("date") == date and x.get("sha256") == digest]
+        return hits[-1] if hits else None
+
+    confirmed = 0
     for rec in chain:
         path = ROOT / rec["snapshot"]
         if not path.exists():
@@ -182,12 +195,14 @@ def check_seals(rep: Report) -> None:
         digest = C.file_sha256(path)
         if digest != rec["sha256"]:
             rep.fail(s, f"{rec['snapshot']} sha256 {digest[:12]}… != 체인 {rec['sha256'][:12]}…")
-        seal = seals.get(rec["date"])
+        seal = seal_for(rec["date"], rec["sha256"])
         if not seal:
-            rep.fail(s, f"{rec['date']} seals.jsonl 기록 없음")
+            rep.fail(s, f"{rec['date']} {rec['snapshot']} seals.jsonl 기록 없음")
             continue
         if seal.get("sha256") != digest:
             rep.fail(s, f"{rec['date']} seals.jsonl sha256 불일치")
+        if seal.get("bitcoin_blocks"):
+            confirmed += 1
         ots_rel = seal.get("ot")
         if not ots_rel:
             s["details"]["OTS"] = "제출 기록 없음(봉인 미시도)"
@@ -200,7 +215,7 @@ def check_seals(rep: Report) -> None:
         if not res.get("ok"):
             rep.fail(s, f"{rec['date']} OTS 검증 실패: {res.get('errors')}")
     s["details"]["스냅샷"] = f"{len(chain)}개"
-    s["details"]["비트코인 확정"] = f"{sum(1 for x in seals.values() if x.get('bitcoin_blocks'))}개"
+    s["details"]["비트코인 확정"] = f"{confirmed}개"
 
 
 # ------------------------------------------------------------------ 5 표기
@@ -229,9 +244,13 @@ def check_presentation(rep: Report, cfg: dict) -> None:
     gate_txt = "게이트 열림" if hist["gate"]["state"] == "OPEN" else "게이트 닫힘"
     if gate_txt not in page_root:
         rep.fail(s, f"화면에 게이트 상태 '{gate_txt}' 가 없다")
-    snap = C.read_json(C.SNAPSHOTS / f"{hist['date']}.json", {}) or {}
+    # 그 날짜의 마지막 봉인 스냅샷(정정 스냅샷이 있으면 그것)을 본다.
+    chain = C.read_jsonl(C.HASH_CHAIN_PATH)
+    day_recs = [r for r in chain if r.get("date") == hist["date"]]
+    snap_rel = day_recs[-1]["snapshot"] if day_recs else f"audit/snapshots/{hist['date']}.json"
+    snap = C.read_json(C.ROOT / snap_rel, {}) or {}
     if not snap:
-        rep.fail(s, f"스냅샷 {hist['date']} 없음")
+        rep.fail(s, f"스냅샷 {snap_rel} 없음")
     else:
         for k in ("nav", "twr"):
             if C.D(snap[k]) != C.D(hist[k]):
@@ -249,9 +268,58 @@ def check_presentation(rep: Report, cfg: dict) -> None:
     s["details"]["기준일"] = f"{hist['date']} (시세 {hist['price_date']})"
 
 
-# ------------------------------------------------------------------ 6 시세
+# ------------------------------------------------------------------ 6 시세 정합
+def check_scan_prices(rep: Report, cfg: dict) -> None:
+    """journal 에 기록된 신호 스캔(후보·근접)의 종가·지표가 CSV 원자료와 같은지 다시 계산한다.
+
+    2026-12-25 덮어쓰기 사고처럼 시세 CSV 가 나중에 바뀌면, 봉인된 스캔 수치와 어긋나는 것을 여기서 잡는다.
+    correction 레코드가 대체한다고 밝힌 스캔(`corrects.journal_seq`)은 기록 그대로 두되 검사에서 빼고,
+    correction 레코드의 정정값은 원자료에서 다시 계산해 대조한다.
+    """
+    s = rep.section("6. 시세 정합 — 기록된 신호 스캔 ↔ CSV 원자료")
+    journal = C.read_jsonl(C.JOURNAL_PATH)
+    superseded = {}
+    for j in journal:
+        if j.get("type") == "correction":
+            tgt = (j.get("corrects") or {}).get("journal_seq")
+            if tgt is not None:
+                superseded[tgt] = j.get("seq")
+    checked = 0
+    replaced = []
+    keys = ("close", "atr", "r2", "r60", "stop", "target")
+    for j in journal:
+        if j.get("type") == "signal_scan":
+            if j.get("seq") in superseded:
+                replaced.append(j["seq"])
+                continue
+        elif j.get("type") == "correction" and j.get("candidates") is not None:
+            pass
+        else:
+            continue
+        price_date = j.get("price_date")
+        items = [("후보", c) for c in (j.get("candidates") or [])] + [("근접", n) for n in (j.get("near") or [])]
+        for kind, c in items:
+            ev = M.evaluate_symbol(c["symbol"], price_date, cfg)
+            if ev is None:
+                rep.fail(s, f"journal seq {j.get('seq')} {kind} {c['symbol']}: {price_date} 재계산 불가")
+                continue
+            checked += 1
+            for k in keys:
+                if k in c and abs(float(ev[k]) - float(c[k])) > 1e-9:
+                    rep.fail(s, f"journal seq {j.get('seq')} {kind} {c['symbol']} {k}: "
+                                f"기록 {c[k]} vs CSV 재계산 {ev[k]}")
+            if kind == "근접" and "hits" in c:
+                hits = sum(1 for v in ev["conditions"].values() if v)
+                if hits != c["hits"]:
+                    rep.fail(s, f"journal seq {j.get('seq')} 근접 {c['symbol']} hits: 기록 {c['hits']} vs 재계산 {hits}")
+    s["details"]["대조"] = f"{checked}건 (스캔 후보·근접)"
+    if replaced:
+        s["details"]["정정으로 대체됨"] = ", ".join(f"seq {x}" for x in replaced)
+
+
+# ------------------------------------------------------------------ 7 시세
 def check_prices(rep: Report) -> None:
-    s = rep.section("6. 시세 — 마지막 코스피 종가 교차확인")
+    s = rep.section("7. 시세 — 마지막 코스피 종가 교차확인")
     import prices as P
     ks = M.kospi_series()
     if not ks:
@@ -287,6 +355,7 @@ def main() -> int:
     check_chains(rep)
     check_seals(rep)
     check_presentation(rep, cfg)
+    check_scan_prices(rep, cfg)
     if a.prices:
         check_prices(rep)
     if a.json:
