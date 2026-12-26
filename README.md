@@ -73,9 +73,15 @@ python3 -m unittest discover -s tests   # 시세 봉인 날짜 보호 회귀 테
 - 잘못된 기록은 고치지 않고 다음 줄에 `type=correction`으로 사유와 함께 남깁니다.
 - 2026-12-13 기준선 정정(2,500,000원 임시값 → 2,495,760원 실측)도 같은 방식입니다. 정정 사유는 journal 첫 줄에,
   이전 봉인 스냅샷·`.ots` 증명 원본은 `audit/superseded/2026-12-12-baseline-2500000/`에 그대로 보존했습니다.
-- 시세 수집(`tools/prices.py`)은 **이미 봉인된 날짜**(해시 체인·스냅샷·`history.jsonl`·`seals.jsonl`에서 동적으로 읽음)의
-  시세 행을 다시 쓰지 않습니다. 네이버 siseJson이 최근 거래일 종가에 NXT 시간외 가격을 섞어 돌려주기 때문입니다
-  (2026-12-25 65종목 117행 덮어쓰기 → 2026-12-26 복원·정정, `journal.jsonl` seq 15 · `audit/snapshots/2026-12-25-c1.json`).
+- 시세 수집(`tools/prices.py`)은 종목 일별시세를 **Daum 증권 일별시세(KRX 정규장 확정치)** 우선으로 받습니다
+  (`finance.daum.net/api/quote/A{코드}/days`). 네이버 siseJson은 최근 거래일 종가에 NXT 시간외 가격을 섞어
+  돌려주기 때문입니다(2026-12-25 65종목 117행 덮어쓰기 → 2026-12-26 복원·정정, `journal.jsonl` seq 15 ·
+  `audit/snapshots/2026-12-25-c1.json`). 지수(KOSPI)는 NXT가 없는 KRX 지수라 네이버 siseJson을 그대로 쓰고,
+  마지막 종가는 네이버 모바일 API·야후와 교차확인합니다.
+- **봉인 날짜 보호와 폴백 정책**: 이미 봉인된 날짜(해시 체인·스냅샷·`history.jsonl`·`seals.jsonl`에서 동적으로 읽음)와
+  마지막 봉인일 이하의 이력 행은 다시 쓰지 않습니다. Daum 조회가 실패하면 최근 2거래일의 미봉인 날짜는
+  네이버 값으로 대체하지 않고 `PricesSourceError`로 **정산을 보류**하며(그날 원장에 아무것도 쓰지 않음),
+  최근 2거래일이 이미 봉인돼 있을 때만 이전 날짜에 한해 네이버 폴백을 경고와 함께 허용합니다.
 
 ## 재량과 정량의 분리
 

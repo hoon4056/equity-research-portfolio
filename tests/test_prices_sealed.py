@@ -122,11 +122,15 @@ class SealedDateProtection(unittest.TestCase):
                        _row("2026-12-28", 185000, 1234567)],
         }
 
-        def fake_fetch(symbol, days=20):
-            return [dict(r) for r in naver[symbol]]
+        def fake_daum(symbol, days=20):
+            return [dict(r) for r in naver.get(symbol, [])]
+
+        def fake_naver(symbol, days=20):
+            return [dict(r) for r in naver.get(symbol, [])]
 
         with self._patched(), _FakeClock(), \
-                mock.patch.object(P, "fetch_daily", side_effect=fake_fetch), \
+                mock.patch.object(P, "fetch_daily_daum", side_effect=fake_daum), \
+                mock.patch.object(P, "fetch_daily", side_effect=fake_naver), \
                 mock.patch.object(P, "crosscheck_kospi", return_value={"ok": True, "max_dev": 0.0}):
             res = P.update(days=10)
 
@@ -175,13 +179,17 @@ class SealedDateProtection(unittest.TestCase):
             {"date": "2026-12-24", "open": 71600, "high": 72800, "low": 70300, "close": 70900, "volume": 1088600},
         ]
 
-        def fake_fetch(symbol, days=20):
+        def fake_daum(symbol, days=20):
             if symbol == "028050":
                 return [dict(r) for r in naver_028050]
             return []
 
+        def fake_naver(symbol, days=20):
+            return []
+
         with self._patched(), _FakeClock(), \
-                mock.patch.object(P, "fetch_daily", side_effect=fake_fetch), \
+                mock.patch.object(P, "fetch_daily_daum", side_effect=fake_daum), \
+                mock.patch.object(P, "fetch_daily", side_effect=fake_naver), \
                 mock.patch.object(P, "crosscheck_kospi", return_value={"ok": True}):
             res = P.update(days=10)
 

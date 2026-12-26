@@ -154,9 +154,19 @@ def settle(date: str, offline: bool = False, do_stamp: bool = True, push: bool =
     log = []
 
     if not offline:
-        info = P.update(days=10, index_only=False)
-        log.append(f"[prices] 지수 {info['index'].get('added')}행 추가 · 종목 {info['symbols'].get('added')}행 추가"
+        try:
+            info = P.update(days=10, index_only=False)
+        except P.PricesSourceError as exc:
+            # Daum 확정치를 못 받은 최근 미봉인 날짜가 있다 — 네이버(NXT 혼입) 값으로 쓰지 않고 정산 보류.
+            raise PriceError(f"시세 확정치 확보 실패 — {exc}") from exc
+        src = info["symbols"].get("sources") or {}
+        log.append(f"[prices] Daum 확정치 {src.get('daum', 0)}종목"
+                   + (f" · 네이버 이전 날짜 폴백 {src.get('naver_fallback_older')}종목"
+                      if src.get("naver_fallback_older") else "")
+                   + f" — 지수 {info['index'].get('added')}행 추가 · 종목 {info['symbols'].get('added')}행 추가"
                    + (f" · 실패 {info['symbols'].get('failed')}" if info["symbols"].get("failed") else ""))
+        for w in info.get("warnings") or []:
+            log.append(f"[prices] 경고 — {w}")
         cc = info.get("crosscheck") or {}
         if cc.get("ok") is False:
             log.append(f"[prices] 교차확인 경고 — 최대 괴리 {cc.get('max_dev')} (기준 0.3%)")
