@@ -44,6 +44,7 @@ audit/ots/*.ots         OpenTimestamps 비트코인 증명
 site/index.html         모바일 대시보드 (index.html 과 동일)
 tools/                  시세·지표·정산·기록·렌더 도구
 verify.py               제3자 검증 (원장→정산→화면→봉인 전 구간)
+tests/                  회귀 테스트 (시세 봉인 날짜 보호)
 ```
 
 ## 검증
@@ -53,6 +54,7 @@ git clone https://github.com/hoon4056/equity-research-portfolio.git
 cd equity-research-portfolio
 python3 verify.py            # 외부 라이브러리 없음(표준 라이브러리만)
 python3 verify.py --prices   # 마지막 코스피 종가를 공개 시세와 교차확인(네트워크)
+python3 -m unittest discover -s tests   # 시세 봉인 날짜 보호 회귀 테스트
 ```
 
 `verify.py`가 하는 일 — 하나라도 어긋나면 종료코드 1:
@@ -71,6 +73,9 @@ python3 verify.py --prices   # 마지막 코스피 종가를 공개 시세와 �
 - 잘못된 기록은 고치지 않고 다음 줄에 `type=correction`으로 사유와 함께 남깁니다.
 - 2026-12-13 기준선 정정(2,500,000원 임시값 → 2,495,760원 실측)도 같은 방식입니다. 정정 사유는 journal 첫 줄에,
   이전 봉인 스냅샷·`.ots` 증명 원본은 `audit/superseded/2026-12-12-baseline-2500000/`에 그대로 보존했습니다.
+- 시세 수집(`tools/prices.py`)은 **이미 봉인된 날짜**(해시 체인·스냅샷·`history.jsonl`·`seals.jsonl`에서 동적으로 읽음)의
+  시세 행을 다시 쓰지 않습니다. 네이버 siseJson이 최근 거래일 종가에 NXT 시간외 가격을 섞어 돌려주기 때문입니다
+  (2026-12-25 65종목 117행 덮어쓰기 → 2026-12-26 복원·정정, `journal.jsonl` seq 15 · `audit/snapshots/2026-12-25-c1.json`).
 
 ## 재량과 정량의 분리
 
