@@ -362,13 +362,17 @@ def _git_push(date: str, nav, twr) -> str:
 
 
 def upgrade_seals() -> dict:
-    """접수(pending) 상태인 .ots 증명을 비트코인 블록 어테스테이션으로 승격 시도한다."""
+    """접수(pending) 상태인 .ots 증명을 비트코인 블록 어테스테이션으로 승격 시도한다.
+
+    같은 날짜에도 봉인 기록이 여럿일 수 있다(정정 스냅샷). 날짜가 아니라 스냅샷 해시(sha256)마다
+    마지막 봉인 기록을 골라, 원본과 정정 스냅샷의 .ots 를 각각 승격한다.
+    """
     latest: dict[str, dict] = {}
     for s in C.read_jsonl(C.SEALS_PATH):
-        latest[s["date"]] = s
+        latest[s.get("sha256") or s["date"]] = s
     done = []
-    for date in sorted(latest):
-        s = latest[date]
+    for key in sorted(latest):
+        s = latest[key]
         rel = s.get("ot")
         if not rel or s.get("bitcoin_blocks"):
             continue
@@ -378,17 +382,18 @@ def upgrade_seals() -> dict:
         try:
             res = OTS.upgrade_file(path)
         except Exception as exc:  # noqa: BLE001
-            print(f"[upgrade] {date}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            print(f"[upgrade] {s['date']} {s.get('snapshot', '')}: {type(exc).__name__}: {exc}",
+                  file=sys.stderr)
             continue
         atts = res.get("attestations", [])
         blocks = [a["block_height"] for a in atts if a.get("kind") == "block"]
         if blocks:
             C.append_jsonl(C.SEALS_PATH, {**s, "bitcoin_blocks": blocks, "attestations": atts,
                                           "status": "stamped", "upgraded_at": C.iso_now()})
-            done.append({"date": date, "blocks": blocks})
-            print(f"[upgrade] {date} → 비트코인 블록 {blocks}")
+            done.append({"date": s["date"], "snapshot": s.get("snapshot"), "blocks": blocks})
+            print(f"[upgrade] {s['date']} {s.get('snapshot', '')} → 비트코인 블록 {blocks}")
         else:
-            print(f"[upgrade] {date} — 아직 블록 미확정(접수 유지)")
+            print(f"[upgrade] {s['date']} {s.get('snapshot', '')} — 아직 블록 미확정(접수 유지)")
     return {"upgraded": done}
 
 

@@ -54,7 +54,12 @@ def gather() -> dict:
         raise SystemExit("forward/history.jsonl 이 비어 있다 — tools/init_book.py 먼저")
     state = book.build_state(trades, cfg)
     last_scan = effective_scan(journal)
-    seal = next((s for s in reversed(seals) if s.get("date") == history[-1]["date"]), None)
+    # 마지막 날짜의 마지막 봉인 스냅샷(정정 스냅샷이 있으면 그것)의 봉인 기록을 고른다.
+    chain = C.read_jsonl(C.HASH_CHAIN_PATH)
+    day_recs = [r for r in chain if r.get("date") == history[-1]["date"]]
+    last_sha = day_recs[-1]["sha256"] if day_recs else None
+    seal = next((s for s in reversed(seals) if last_sha and s.get("sha256") == last_sha), None) \
+        or next((s for s in reversed(seals) if s.get("date") == history[-1]["date"]), None)
     return {"cfg": cfg, "history": history, "journal": journal, "trades": trades,
             "state": state, "scan": last_scan, "seal": seal, "manifest": manifest,
             "seals": seals}
