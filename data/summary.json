@@ -11,8 +11,8 @@
   "manager": "이동훈",
   "inception": "2026-12-12",
   "initial_capital": 2495760.0,
-  "as_of": "2026-12-25",
-  "price_date": "2026-12-24",
+  "as_of": "2026-12-28",
+  "price_date": "2026-12-28",
   "nav": 2495760.0,
   "cash": 2495760.0,
   "cash_pct": 100.0,
@@ -20,15 +20,15 @@
   "twr": 0.0,
   "bench": {
     "name": "코스피",
-    "close": 5246.43,
-    "norm": 1035.96,
-    "ret": 0.03596
+    "close": 5139.09,
+    "norm": 1014.76,
+    "ret": 0.01476
   },
-  "alpha": -0.03596,
+  "alpha": -0.01476,
   "gate": {
-    "close": 5246.43,
-    "dist": -0.190572,
-    "ma200": 6481.65,
+    "close": 5139.09,
+    "dist": -0.20686,
+    "ma200": 6479.42,
     "state": "CLOSED"
   },
   "positions": [],
@@ -45,14 +45,24 @@
   "realized_r": 0.0,
   "watch": [
     {
-      "atr": 3227.77,
-      "close": 71100.0,
+      "atr": 3175.79,
+      "close": 69300.0,
       "name": "삼성E&A",
-      "r2": -0.002805,
-      "r60": 0.489005,
-      "stop": 64644.45,
+      "r2": -0.033473,
+      "r60": 0.446764,
+      "stop": 62948.42,
       "symbol": "028050",
-      "target": 90466.65
+      "target": 88354.74
+    },
+    {
+      "atr": 777.58,
+      "close": 23650.0,
+      "name": "HMM",
+      "r2": -0.016632,
+      "r60": 0.131579,
+      "stop": 22094.84,
+      "symbol": "011200",
+      "target": 28315.48
     }
   ],
   "watch_source": "signal",
@@ -116,19 +126,22 @@
       "date": "2026-12-25",
       "twr": 0.0,
       "bench": 0.03596
+    },
+    {
+      "date": "2026-12-28",
+      "twr": 0.0,
+      "bench": 0.01476
     }
   ],
   "seal": {
-    "date": "2026-12-25",
-    "snapshot": "audit/snapshots/2026-12-25-c1.json",
-    "sha256": "a6e7d21e2f2bd8887c4f71161a3b93eda490d7291f0d70966a6aad455f3689cf",
+    "date": "2026-12-28",
+    "snapshot": "audit/snapshots/2026-12-28.json",
+    "sha256": "a9620a2b86e853bc6f853ce5242229c50155f5b13020ed0c6c7f8095b6da7212",
     "status": "stamped",
-    "ots": "블록 981,652",
-    "blocks": [
-      981652
-    ],
-    "sealed_at": "2026-12-26T14:45:23+09:00",
-    "kind": "correction"
+    "ots": "접수 (블록 대기)",
+    "blocks": [],
+    "sealed_at": "2026-12-28T23:03:30+09:00",
+    "kind": "settle"
   },
   "corrections": [
     {
@@ -138,6 +151,6 @@
     }
   ],
   "settle_time": "23:00",
-  "generated_at": "2026-12-26T23:09:08+09:00",
+  "generated_at": "2026-12-28T23:03:33+09:00",
   "verify_cmd": "python3 verify.py"
 }
