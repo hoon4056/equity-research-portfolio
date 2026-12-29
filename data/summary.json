@@ -11,8 +11,8 @@
   "manager": "이동훈",
   "inception": "2026-12-12",
   "initial_capital": 2495760.0,
-  "as_of": "2026-12-28",
-  "price_date": "2026-12-28",
+  "as_of": "2026-12-29",
+  "price_date": "2026-12-29",
   "nav": 2495760.0,
   "cash": 2495760.0,
   "cash_pct": 100.0,
@@ -20,15 +20,15 @@
   "twr": 0.0,
   "bench": {
     "name": "코스피",
-    "close": 5139.09,
-    "norm": 1014.76,
-    "ret": 0.01476
+    "close": 5238.44,
+    "norm": 1034.38,
+    "ret": 0.03438
   },
-  "alpha": -0.01476,
+  "alpha": -0.03438,
   "gate": {
-    "close": 5139.09,
-    "dist": -0.20686,
-    "ma200": 6479.42,
+    "close": 5238.44,
+    "dist": -0.191518,
+    "ma200": 6479.35,
     "state": "CLOSED"
   },
   "positions": [],
@@ -45,24 +45,24 @@
   "realized_r": 0.0,
   "watch": [
     {
-      "atr": 3175.79,
-      "close": 69300.0,
-      "name": "삼성E&A",
-      "r2": -0.033473,
-      "r60": 0.446764,
-      "stop": 62948.42,
-      "symbol": "028050",
-      "target": 88354.74
+      "atr": 19559.92,
+      "close": 295500.0,
+      "name": "삼성에스디에스",
+      "r2": -0.034314,
+      "r60": 0.32809,
+      "stop": 256380.17,
+      "symbol": "018260",
+      "target": 412859.49
     },
     {
-      "atr": 777.58,
-      "close": 23650.0,
+      "atr": 754.18,
+      "close": 23700.0,
       "name": "HMM",
-      "r2": -0.016632,
-      "r60": 0.131579,
-      "stop": 22094.84,
+      "r2": -0.008368,
+      "r60": 0.123223,
+      "stop": 22191.63,
       "symbol": "011200",
-      "target": 28315.48
+      "target": 28225.11
     }
   ],
   "watch_source": "signal",
@@ -131,16 +131,21 @@
       "date": "2026-12-28",
       "twr": 0.0,
       "bench": 0.01476
+    },
+    {
+      "date": "2026-12-29",
+      "twr": 0.0,
+      "bench": 0.03438
     }
   ],
   "seal": {
-    "date": "2026-12-28",
-    "snapshot": "audit/snapshots/2026-12-28.json",
-    "sha256": "a9620a2b86e853bc6f853ce5242229c50155f5b13020ed0c6c7f8095b6da7212",
+    "date": "2026-12-29",
+    "snapshot": "audit/snapshots/2026-12-29.json",
+    "sha256": "f1f7a56e1ad009a14ce4a5b4719c35e8fe76a02c047e344998a079df511ac029",
     "status": "stamped",
     "ots": "접수 (블록 대기)",
     "blocks": [],
-    "sealed_at": "2026-12-28T23:03:30+09:00",
+    "sealed_at": "2026-12-29T23:07:15+09:00",
     "kind": "settle"
   },
   "corrections": [
@@ -151,6 +156,6 @@
     }
   ],
   "settle_time": "23:00",
-  "generated_at": "2026-12-28T23:03:33+09:00",
+  "generated_at": "2026-12-29T23:07:18+09:00",
   "verify_cmd": "python3 verify.py"
 }
