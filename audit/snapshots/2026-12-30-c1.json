@@ -1,0 +1,61 @@
+{
+  "bench": {
+    "close": 5177.8,
+    "norm": 1022.41,
+    "ret": 0.02241,
+    "symbol": "KOSPI"
+  },
+  "cash": 2495760.0,
+  "closure": {
+    "closed_date": "2026-12-30",
+    "journal_hash": "a129332f079e0d22fea44f9869c2cf674fe9084ca4d6b1cb63861f01b50f3606",
+    "journal_seq": 22,
+    "reason": "사용자 지시(2026-12-30 KST '일단 e6는 종료하자.')로 E6 모의 포워드를 종료 — 핵심 과제(Core 실전 포트폴리오·재량 단기 북·실험실/5-1호 포워드·AI 모의운용 검증)에 집중",
+    "status": "closed_archived"
+  },
+  "counts": {
+    "history": 15,
+    "journal": 23,
+    "orders": 0,
+    "signals": 2,
+    "trades": 0
+  },
+  "date": "2026-12-30",
+  "day_ret": 0.0,
+  "engine": {
+    "book_sha256": "6257a2d24479573745f19c2a60761aecd6a672cc5771871b0fd3abbc3a9d89eb",
+    "config_sha256": "b72c3de66d778242b309406d7b517ed0899da30cd1ecae302f4876d132c4480c",
+    "market_sha256": "a92c5e2def5b5efa7b53b77c811ad417c900b0f582737940742530e8b23ed213",
+    "settle_sha256": "f203b7ff67fb42d06ca2a80218477ab503b6326c36368af9b37c92613a66f368"
+  },
+  "files": {
+    "data/idx/KOSPI.csv": "01bb9cb44e69d9eaf20ef514567cfc843309ebacf6cec00516b3b47efa5fefc7"
+  },
+  "gate": {
+    "close": 5177.8,
+    "dist": -0.200658,
+    "ma200": 6477.58,
+    "ma50": 5270.21,
+    "state": "CLOSED"
+  },
+  "heads": {
+    "history": "cdd6ff336275779b8c6f01e5d2a68a2d7d792aa5521ca57d419cca84d8a9b5f4",
+    "journal": "a129332f079e0d22fea44f9869c2cf674fe9084ca4d6b1cb63861f01b50f3606",
+    "trades": "GENESIS"
+  },
+  "kind": "closure",
+  "nav": 2495760.0,
+  "open_risk_r": 0.0,
+  "ots": null,
+  "positions": [],
+  "price_date": "2026-12-30",
+  "realized_r": 0.0,
+  "revision": 1,
+  "seq": 16,
+  "supersedes": {
+    "seq": 15,
+    "sha256": "fb850e413317f51457035636d20732b1030a14ca8f03fcaa17d5191bdd6939f4",
+    "snapshot": "audit/snapshots/2026-12-30.json"
+  },
+  "twr": 0.0
+}

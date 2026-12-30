@@ -165,6 +165,7 @@ def summary(g: dict) -> dict:
     twr, bench_ret = float(h["twr"]), float(h["bench"]["ret"])
     gate = h["gate"]
     scan = g["scan"]
+    closure = next((j for j in reversed(g["journal"]) if j.get("type") == "closure"), None)
     watch = [w for w in (scan.get("candidates") or [])][:3]
     source = "signal"
     if not watch:
@@ -228,6 +229,11 @@ def summary(g: dict) -> dict:
                         for c in g["journal"]
                         if c.get("type") == "correction" and c.get("corrects")],
         "settle_time": cfg["settle_time"],
+        "status": "closed" if closure else "active",
+        "closed_date": ((closure or {}).get("closed_date") or (closure or {}).get("date")),
+        "closure_note": (closure or {}).get("note", ""),
+        "closure_reason": (closure or {}).get("reason", ""),
+        "closure_journal_seq": (closure or {}).get("seq"),
         "generated_at": C.iso_now(),
         "verify_cmd": "python3 verify.py",
     }
@@ -250,6 +256,10 @@ def factsheet(s: dict) -> str:
     a(f"- 기준일: **{s['as_of']}** (시세 {s['price_date']}) · 최초 설정 {s['inception']}")
     a(f"- 성격: **모의 포워드 테스트 (1개월, {s['test_start']} ~ {s['test_end']}) — 실돈 미투입**. "
       "주문을 실제로 넣지 않고, 그날 실제 시세로 신호·체결 가정·청산을 원장에 기록한다.")
+    if s.get("status") == "closed":
+        a(f"- 운용 상태: **종료 · 아카이브 ({s['closed_date']})** — 사용자 지시로 모의 포워드를 종료했다. "
+          f"종료 시점 게이트 닫힘 · 전액 현금 {money(s['cash'])}원 · 누적 TWR {pct(s['twr'])}. "
+          "원장·스냅샷·OTS 봉인은 삭제하지 않고 그대로 보존한다.")
     a(f"- 원금: {money(s['initial_capital'])}원(**가상 원금** — M-STOCK 주문가능금액 기준) · "
       f"벤치마크: {s['bench']['name']} · 1R: {s['r_krw']:,}원")
     a("- 실돈 투입 전략은 별도 5차 재설계 중이며, 이 기록은 그 전 1개월 검증이다.")
@@ -417,13 +427,26 @@ def _slot_rows(positions: list[dict]) -> str:
 def index_html(s: dict) -> str:
     g = s["gate"]
     open_ = g["state"] == "OPEN"
+    closed_ = s.get("status") == "closed"
     gate_class = "gate open" if open_ else "gate"
-    gate_title = "매수 가능" if open_ else "오늘은 사지 않습니다"
-    gate_sub = ("게이트 열림 · 신호가 나온 종목만 매수" if open_
-                else "게이트 닫힘 · 전액 현금 · 오늘 할 일 없음")
-    badge = (f'<span class="live"><i></i>{s["mode_label"]} · 실돈 미투입</span>' if open_
-             else f'<span class="live wait"><i></i>{s["mode_label"]} · 실돈 미투입</span>')
-    if open_:
+    if closed_:
+        gate_title = "운용 종료 — 아카이브"
+        gate_sub = f"게이트 닫힘 · 전액 현금 · {s['closed_date']} 종료"
+    else:
+        gate_title = "매수 가능" if open_ else "오늘은 사지 않습니다"
+        gate_sub = ("게이트 열림 · 신호가 나온 종목만 매수" if open_
+                    else "게이트 닫힘 · 전액 현금 · 오늘 할 일 없음")
+    if closed_:
+        badge = '<span class="live wait"><i></i>종료 · 아카이브</span>'
+    elif open_:
+        badge = f'<span class="live"><i></i>{s["mode_label"]} · 실돈 미투입</span>'
+    else:
+        badge = f'<span class="live wait"><i></i>{s["mode_label"]} · 실돈 미투입</span>'
+    if closed_:
+        note = (f"{s['closed_date']} 사용자 지시로 E6 모의 포워드를 종료하고 아카이브했습니다. "
+                f"종료 시점 게이트 닫힘 · 전액 현금 {money(s['cash'])}원 · 누적 {pct(s['twr'])}. "
+                "원장·스냅샷·OTS 봉인은 그대로 보존합니다.")
+    elif open_:
         note = ("코스피가 200일선 위입니다. 아래 후보 중 종가 신호가 나온 종목만 다음 거래일 지정가로 사는 것으로 기록합니다"
                 "(모의 — 실제 주문 없음).")
     else:
@@ -437,15 +460,20 @@ def index_html(s: dict) -> str:
         f'<div class="wright"><div class="wp">{money(w.get("close", 0))}</div>'
         f'<div class="{r60_cls}">60일 {float(w.get("r60", 0))*100:+.1f}%</div></div></div>'
         for w in s["watch"]) or '<p class="foot-note">오늘 조건에 맞는 종목이 없습니다.</p>'
-    if not open_:
+    if closed_:
+        watch_hint = "운용 종료 시점의 관찰 목록입니다. 매수 신호가 아닙니다."
+    elif not open_:
         watch_hint = "지금 이름은 실행 가치가 없습니다 — 게이트가 열린 날 종가로 다시 뽑습니다. 매수 신호가 아닙니다."
     elif s["watch_source"] == "near":
         watch_hint = "조건 6/7에 근접한 관찰 목록입니다. 매수 신호가 아닙니다."
     else:
         watch_hint = "종가 신호가 확인된 종목만 다음 거래일 지정가로 삽니다."
     slots = _slot_rows(s["positions"])
-    deal = ("손절 −2×ATR · 목표 +3R · +1R 뒤 2.5×ATR 트레일" if s["position_count"] else
-            "아직 거래 0건 — 게이트가 열린 뒤 첫 기록이 남습니다")
+    if closed_:
+        deal = "거래 0건 — 게이트 닫힘 상태로 전액 현금 종료(아카이브)"
+    else:
+        deal = ("손절 −2×ATR · 목표 +3R · +1R 뒤 2.5×ATR 트레일" if s["position_count"] else
+                "아직 거래 0건 — 게이트가 열린 뒤 첫 기록이 남습니다")
     chart_card = (f'''  <section class="card">
     <div class="card-hd"><h2>누적 비교</h2><span class="tiny">{dlabel(s['inception'])} 시작</span></div>
     {sparkline(s['series'])}
@@ -459,7 +487,15 @@ def index_html(s: dict) -> str:
   </section>
 ''' if slots else "")
     no_trade_line = ("" if s["closed_trades"] else
-                     f'<p class="foot-note">거래 0건 · {dlabel(s["inception"])} 시작 — 첫 거래가 생기면 누적 곡선이 그려집니다.</p>')
+                     (f'<p class="foot-note">거래 0건 · {dlabel(s["inception"])} 시작 · {s["closed_date"]} 종료 — 누적 곡선 없음, 전액 현금 보존</p>'
+                      if closed_ else
+                      f'<p class="foot-note">거래 0건 · {dlabel(s["inception"])} 시작 — 첫 거래가 생기면 누적 곡선이 그려집니다.</p>'))
+    period_line = (f"모의 포워드 {s['test_start']} ~ {s['closed_date']} 종료(아카이브)" if closed_
+                   else f"{s['mode_label']} 1개월 ({s['test_start']} ~ {s['test_end']})")
+    close_foot = (f"\n    <p>E6 모의 포워드는 {s['closed_date']} 종료(아카이브)되었습니다 — 게이트 닫힘 · 전액 현금 · "
+                  f"누적 {pct(s['twr'])}. 원장·봉인은 그대로 보존합니다.</p>" if closed_ else "")
+    watch_head = ("종료 시점 후보 (참고)" if closed_ else
+                  ('게이트가 열리면' if open_ else '게이트가 열리면 다시 볼 후보'))
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -478,7 +514,7 @@ def index_html(s: dict) -> str:
       {badge}
     </div>
     <p class="hd-sub">{s['manager']} · {html.escape(s['strategy'])}</p>
-    <p class="hd-sub">{s['mode_label']} 1개월 ({s['test_start']} ~ {s['test_end']}) · 실돈 미투입 · 기준 {money(s['initial_capital'])}원</p>
+    <p class="hd-sub">{period_line} · 실돈 미투입 · 기준 {money(s['initial_capital'])}원</p>
   </header>
 
   <section class="{gate_class}">
@@ -514,7 +550,7 @@ def index_html(s: dict) -> str:
   {chart_card}
 
   <section class="card">
-    <div class="card-hd"><h2>{'게이트가 열리면' if open_ else '게이트가 열리면 다시 볼 후보'}</h2>
+    <div class="card-hd"><h2>{watch_head}</h2>
       <span class="tiny">{s['price_date']} 종가</span></div>
     {watch_rows}
     <p class="foot-note">{watch_hint}</p>
@@ -543,7 +579,7 @@ def index_html(s: dict) -> str:
   </section>
 
   <footer>
-    <p>모의 포워드 테스트 {s['test_start']} ~ {s['test_end']} (1개월) · 실돈 미투입. 체결은 그날 실제 시세로 가정해 기록하며 실제 주문은 없습니다.</p>
+    <p>모의 포워드 테스트 {s['test_start']} ~ {s['test_end']} (1개월) · 실돈 미투입. 체결은 그날 실제 시세로 가정해 기록하며 실제 주문은 없습니다.</p>{close_foot}
     <p>재량 판단(재료·심리)으로 낸 주문은 이 성과에 합산하지 않습니다.</p>
     <p>E6는 2020~2026 검증에서 7기준 중 6개를 통과했습니다(민감도 1개 미달). 과거 성과는 미래를 보장하지 않습니다.</p>
   </footer>

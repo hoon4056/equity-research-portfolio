@@ -1,17 +1,22 @@
 {
-  "generated_at": "2026-12-29T23:07:18+09:00",
-  "date": "2026-12-29",
-  "price_date": "2026-12-29",
-  "seq": 14,
-  "snapshot": "audit/snapshots/2026-12-29.json",
-  "snapshot_sha256": "f1f7a56e1ad009a14ce4a5b4719c35e8fe76a02c047e344998a079df511ac029",
-  "history_hash": "2e2d800dae023d0b31517a5c25bd91e76936ba08f42cd9fd1f07cfa40858cb12",
-  "journal_hash": "f85dbedda3698b6d7e3dcfe8a0b49a206dcb5497864292ace90ab0d423d8ce01",
+  "generated_at": "2026-12-30T16:51:03+09:00",
+  "date": "2026-12-30",
+  "price_date": "2026-12-30",
+  "seq": 16,
+  "snapshot": "audit/snapshots/2026-12-30-c1.json",
+  "snapshot_sha256": "2ff1b63fde44110c97803a814bf61dbae1a3e3283da2bc683b1a20cad1ff3b5f",
+  "history_hash": "cdd6ff336275779b8c6f01e5d2a68a2d7d792aa5521ca57d419cca84d8a9b5f4",
+  "journal_hash": "a129332f079e0d22fea44f9869c2cf674fe9084ca4d6b1cb63861f01b50f3606",
   "nav": 2495760.0,
   "twr": 0.0,
-  "bench_ret": 0.03438,
+  "bench_ret": 0.02241,
   "gate": "CLOSED",
   "positions": 0,
   "ots": "stamped",
-  "bitcoin_blocks": []
+  "bitcoin_blocks": [],
+  "closure": {
+    "journal_seq": 22,
+    "journal_hash": "a129332f079e0d22fea44f9869c2cf674fe9084ca4d6b1cb63861f01b50f3606",
+    "closed_date": "2026-12-30"
+  }
 }

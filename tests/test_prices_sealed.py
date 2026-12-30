@@ -109,7 +109,8 @@ class SealedDateProtection(unittest.TestCase):
         )
 
     def test_sealed_dates_read_dynamically(self):
-        locked = P.sealed_dates()
+        with self._patched():
+            locked = P.sealed_dates()
         for d in ("2026-12-23", "2026-12-24"):
             self.assertIn(d, locked)
         self.assertNotIn("2026-12-28", locked)

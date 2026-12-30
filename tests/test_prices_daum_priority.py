@@ -173,13 +173,13 @@ class DaumPriority(unittest.TestCase):
                 mock.patch.object(P, "fetch_daily", side_effect=fake_naver), \
                 mock.patch.object(P, "crosscheck_kospi", return_value={"ok": True}):
             res = P.update(days=10)
+            locked = P.sealed_dates()
 
         kr = _read_rows(self.tmp / "data" / "kr" / "005930.csv")
         self.assertEqual(float(kr["2026-12-23"][4]), 180800.0, "봉인된 12-23 이 덮어써졌다")
         self.assertEqual(float(kr["2026-12-24"][4]), 183700.0, "봉인된 12-24 가 덮어써졌다")
         self.assertEqual(float(kr["2026-12-28"][4]), 185000.0)
         self.assertEqual(res["symbols"]["skipped_locked"], 2)
-        locked = P.sealed_dates()
         self.assertIn("2026-12-23", locked)
         self.assertIn("2026-12-24", locked)
         self.assertNotIn("2026-12-28", locked)
