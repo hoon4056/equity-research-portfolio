@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="description" content="외출·휴가판 개인정보처리방침 — 계정·서버·광고 없이 기기에만 저장하는 오프라인 앱.">
+<title>개인정보처리방침 — 외출·휴가판</title>
+<!--
+  외출·휴가판 개인정보처리방침 (정적 페이지)
+  · Play Console '앱 콘텐츠 → 개인정보처리방침' 에 넣을 URL 의 원본이다.
+  · 외부 리소스(폰트·스크립트·이미지)를 하나도 불러오지 않는 단일 파일 — 어디에 올려도 그대로 뜬다.
+  · 올리는 곳: GitHub Pages 의 기존 공개 저장소(예: hoon4056.github.io) 아래 폴더,
+    또는 아무 정적 호스팅. 올린 뒤 Play Console 에 https URL 을 넣는다.
+  · 문구를 고치면 아래 '시행 일자·개정' 도 함께 고친다.
+-->
+<style>
+  :root {
+    --paper: #F7F5F0;
+    --card: #FFFFFF;
+    --ink: #17201D;
+    --muted: #5C6663;
+    --line: #E6E2D8;
+    --accent: #0F7A63;
+    --accent-soft: #E8F3EF;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                 "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.72;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  header { margin-bottom: 28px; }
+  h1 {
+    margin: 0 0 10px;
+    font-size: 1.6rem;
+    line-height: 1.34;
+    letter-spacing: -0.01em;
+  }
+  .lead { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin: 14px 0;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 1.06rem;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+  }
+  h2 .n { color: var(--accent); margin-right: 7px; font-variant-numeric: tabular-nums; }
+  p { margin: 0 0 10px; }
+  p:last-child { margin-bottom: 0; }
+  ul { margin: 0 0 10px; padding-left: 1.15em; }
+  ul:last-child { margin-bottom: 0; }
+  li { margin: 4px 0; }
+  li::marker { color: var(--accent); }
+  strong { font-weight: 600; }
+  .perm { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 0.93rem; }
+  .perm th, .perm td { text-align: left; vertical-align: top; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+  .perm th { width: 40%; color: var(--muted); font-weight: 500; }
+  /* 좁은 화면: 권한 이름을 위, 설명을 아래로 쌓아 이름이 여러 줄로 쪼개지지 않게 한다 */
+  @media (max-width: 560px) {
+    .perm, .perm tbody, .perm tr, .perm th, .perm td { display: block; }
+    .perm th { width: auto; padding: 12px 8px 1px; color: var(--ink); font-weight: 600; border-bottom: 0; }
+    .perm td { padding: 3px 8px 13px; border-bottom: 1px solid var(--line); }
+    .perm tr:last-child td { border-bottom: 0; }
+    .perm tr:last-child th { border-bottom: 0; }
+  }
+  .perm tr:last-child th, .perm tr:last-child td { border-bottom: 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 5px;
+  }
+  .note {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: #0B4A3D;
+    font-size: 0.93rem;
+  }
+  footer {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+  footer p { margin: 0 0 6px; }
+  a { color: var(--accent); }
+  hr.lang { margin: 44px 0 28px; border: 0; border-top: 1px solid var(--line); }
+  .en { color: var(--muted); font-size: 0.93rem; }
+  .en h2 { color: var(--ink); }
+  @media print {
+    body { background: #fff; }
+    section { border-color: #ddd; break-inside: avoid; }
+    main { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="badge">오프라인 앱 · 계정 없음</span>
+    <h1>외출·휴가판 개인정보처리방침</h1>
+    <p class="lead">시행 2026년 11월 11일 · 최종 개정 2026년 12월 26일<br>
+    대상 앱: 외출·휴가판 (VacationBoard) · 패키지 <code>com.hoon.vacationboard</code></p>
+  </header>
+
+  <section class="note">
+    <p><strong>한 줄 요약</strong> — 이 앱은 회원가입도, 서버도, 광고도 없습니다. 입력한 복무·휴가 기록은 사용자의 휴대폰에만 저장되며, 사용자가 직접 켠 경우에만 본인의 Google 드라이브 앱 전용 폴더에 백업됩니다. 어느 경우에도 개발자에게 전송되지 않습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">1</span>수집하는 개인정보</h2>
+    <p><strong>없습니다.</strong> 이름·전화번호·이메일·주소·주민등록번호·군번·부대명·위치·연락처·사진을 요구하거나 수집하지 않습니다.</p>
+    <p>계정과 로그인이 없으며, 광고 식별자(ADID)를 포함한 기기 식별자도 읽지 않습니다.</p>
+    <p>다만 설정에서 <strong>'Google 드라이브 자동 백업'을 직접 연결하면</strong> 어느 계정인지 화면에 보여 주려고 Google 계정 주소(이메일)를 기기 안에만 적어 두며, 연결을 해제하면 지웁니다. 이 주소도 개발자에게 전송되지 않습니다.</p>
+    <p>참고로 Google Play의 '데이터 보안' 설문에는 아래의 <strong>선택 기능(Google 드라이브 자동 백업) 하나만</strong> '앱 활동 &gt; 기타 사용자 생성 콘텐츠'의 <strong>선택형 수집 1건</strong>으로 신고되어 있습니다. 이 기능은 기본값이 꺼짐이며, 켜지 않은 상태에서는 어떤 데이터도 기기 밖으로 전송되지 않습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>데이터가 저장되는 곳</h2>
+    <p>앱에서 입력한 모든 내용(군종, 입대일·수료일, 휴가·외출·면회 기록, 메모, 포상·위로 적립과 사용기한, 휴가 기간의 점심·저녁 약속, 장병내일준비적금 설정(켜짐 여부·월 납입액), 도감 진행 상태, 알림·캘린더 설정, 홈에 파트너를 보일지 여부)은 <strong>사용자의 기기 안 저장소에만</strong> 보관됩니다. 운영하는 서버나 클라우드 데이터베이스가 없으므로 앱이 데이터를 보내는 곳은 없습니다.</p>
+    <p>앱은 같은 기록을 기기 안 저장소와 앱 전용 저장소(SharedPreferences)에 한 번 더 적어 두고, 앱을 열 때 앱 저장소가 비어 있으면 그 사본에서 되살립니다. 휴대폰의 자동 백업(구글 계정)이 켜져 있으면 이 사본이 사용자의 구글 백업에도 들어가 새 기기에서 복원될 수 있습니다. 이 백업은 구글이 사용자의 계정으로 관리하며 앱 개발자에게는 전달되지 않고, 휴대폰 설정 > Google > 백업에서 끌 수 있습니다.</p>
+    <p><strong>선택 — Google 드라이브 자동 백업</strong>은 사용자가 설정 > 데이터에서 직접 스위치를 켜고 Google 계정으로 허용했을 때만 동작합니다. 켜면 기록이 바뀔 때마다 백업 파일 하나(수동 내보내기와 같은 내용의 JSON · 드라이브 안 파일 이름 <code>vacation-board-backup.json</code>)를 <strong>사용자 본인의 Google 드라이브</strong>에 있는 이 앱 전용 숨김 폴더(appDataFolder)에 올립니다. 요청하는 권한은 앱 전용 폴더만 다루는 비민감 스코프(<code>drive.appdata</code>)와 계정 주소 표시용(<code>openid</code>·<code>email</code>)뿐이고, 드라이브의 다른 파일은 읽지도 보지도 않습니다. 백업 파일은 개발자의 서버로 전송되지 않으며(앱에 서버가 없습니다), 사용자가 연결을 해제하면 앱은 더 이상 드라이브에 접근하지 않습니다. 켜지 않으면 이 기능은 전혀 동작하지 않습니다.</p>
+    <p>인터넷이 끊긴 상태에서도 앱과 저장된 기록은 그대로 열립니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>제3자 제공·위탁·광고·분석</h2>
+    <p>어떤 데이터도 제3자에게 제공하거나 판매하지 않습니다. 광고 SDK, 분석 도구, 외부 추적 도구, 원격 푸시(FCM 등)를 넣지 않았습니다. Google 드라이브 자동 백업을 켠 경우에 한해, 백업 파일이 사용자 본인의 Google 계정 안에 보관됩니다(개발자에게는 전달되지 않습니다).</p>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>백업·복구와 사용자의 통제권</h2>
+    <ul>
+      <li><strong>내보내기</strong>는 사용자가 직접 누를 때만 JSON 파일 하나를 만들어 기기에 저장합니다. 그 파일을 어디로 보낼지는 사용자가 고릅니다.</li>
+      <li><strong>불러오기</strong>는 사용자가 고른 백업 파일(.json)을 읽어 내용을 먼저 보여 주고, 사용자가 확인할 때 앱 안에 반영합니다.</li>
+      <li><strong>자동 백업</strong>은 휴대폰 설정에서 켜고 끕니다. 켜져 있으면 기기 안 사본이 사용자의 구글 계정 백업에 들어가고, 끄면 앱 기록도 백업되지 않습니다.</li>
+      <li><strong>Google 드라이브 자동 백업</strong>은 설정 > 데이터의 스위치로 직접 연결·해제합니다(기본 꺼짐). 연결하면 기록이 바뀔 때마다 백업 파일 하나를 내 Google 드라이브의 앱 전용 숨김 폴더에 자동으로 저장하고, 새 기기에서 연결하면 드라이브의 백업본을 찾아 복원을 제안합니다(지금 기록을 덮어쓰기 전에 확인). 연결을 해제해도 드라이브에 이미 올라간 백업 파일은 남고, 드라이브에서 지우려면 Google Drive 설정 > 앱 관리에서 이 앱의 숨김 데이터를 삭제하면 됩니다. 기존의 .json 파일 백업·복구는 그대로 있습니다.</li>
+      <li><strong>모든 기록 삭제</strong>는 설정 화면에 있습니다. 버튼을 길게 누르면(약 0.6초) 확인 창 없이 바로 지워지고, 6초 안에 뜨는 '되돌리기'로 되돌릴 수 있습니다. 휴가·외출·면회·메모·점심·저녁 약속·도감 기록을 기기에서 지웁니다. 군종·입대일 같은 기본 설정은 남습니다. Google 드라이브 자동 백업을 연결한 상태라면 이 삭제로 드라이브의 백업 파일도 빈 상태로 덮어써집니다(연결을 해제하면 드라이브에 남아 있는 파일은 그대로 있습니다). 등록한 기록은 항목별로도 지울 수 있고, 앱을 삭제하면 기기에 저장된 자료도 함께 사라집니다.</li>
+      <li><strong>스토리 카드·포스터</strong>(9:16 이미지 4종 — 휴가·발견·기념일·전역)를 '이미지로 저장'하거나 '공유하기'하면, 사용자가 고른 그 이미지 파일만 기기 사진·파일 또는 사용자가 고른 앱으로 전달됩니다. 앱이 저절로 보내는 경우는 없습니다. 휴가 스토리 카드에서는 공유 전에 <strong>휴가 이름(메모)을 카드에 표시할지 켜고 끌 수 있으며, 끈 항목은 이미지에 들어가지 않습니다</strong>.</li>
+      <li><strong>홈 화면 위젯</strong>은 복무 D-day·전역일·다음 일정·파트너 생물을 보여 주기 위해, 앱이 기기에 적어 둔 요약 값만 읽습니다. 위젯이 서버로 무언가를 보내거나 다른 앱의 데이터를 읽는 일은 없습니다.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>앱이 요청하는 권한과 쓰는 곳</h2>
+    <table class="perm">
+      <tr><th>진동 (VIBRATE)</th><td>등록·삭제·발견처럼 결과가 확정될 때 짧은 햅틱을 주는 데만 씁니다.</td></tr>
+      <tr><th>알림 (POST_NOTIFICATIONS)</th><td>휴가 출발일 오전 8시, 복귀 전날 저녁 8시 알림을 <strong>기기 안에서 직접</strong> 예약합니다. 원격 푸시 서버를 쓰지 않습니다.</td></tr>
+      <tr><th>재부팅 후 복원 (RECEIVE_BOOT_COMPLETED)</th><td>기기를 껐다 켜도 예약한 휴가 알림을 되살리는 데만 씁니다.</td></tr>
+      <tr><th>절전 방지 (WAKE_LOCK)</th><td>위 예약 알림을 울릴 시각에 기기가 잠들어 있지 않게 잠깐 깨우는 데만 씁니다(알림 플러그인이 선언하는 일반 권한으로, 따로 허용을 묻지 않습니다).</td></tr>
+      <tr><th>캘린더 (READ_CALENDAR · WRITE_CALENDAR)</th><td>설정에서 <strong>'기기 캘린더로 내보내기'를 켰을 때만</strong> 동작합니다(기본 꺼짐). 기기 캘린더에 <code>휴가</code>라는 캘린더를 만들고 그 안의 휴가 일정만 넣고 고치고 지웁니다. 사용자의 다른 캘린더나 개인 일정은 읽지도 고치지도 않습니다.</td></tr>
+      <tr><th>홈 화면 위젯 (자체 화면)</th><td>앱이 기기에 적어 둔 요약 값(D-day·전역일·다음 일정·파트너 종)만 읽어 위젯을 그립니다. 추가 권한을 요청하지 않으며, 잠금 해제·자정에 다시 그릴 뿐 다른 정보를 읽지 않습니다.</td></tr>
+      <tr><th>네트워크 (INTERNET)</th><td>앱 프레임워크(Capacitor)가 기기 안에 들어 있는 화면 파일을 웹뷰에 띄우는 데 선언되어 있습니다. 앱 코드가 외부로 요청을 보내는 경우는 사용자가 설정에서 <strong>'Google 드라이브 자동 백업'을 직접 연결했을 때</strong>뿐입니다 — Google 계정 로그인과 내 Google 드라이브의 앱 전용 숨김 폴더에 백업 파일 하나를 올리고 내려받는 통신만 합니다. 그 밖의 외부 전송은 0건입니다.</td></tr>
+    </table>
+    <p style="margin-top:10px">위치·연락처·사진·카메라·마이크·저장소 전체 접근 권한은 요청하지 않습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>아동의 개인정보</h2>
+    <p>이 앱은 만 18세 이상 사용자를 대상으로 하며, 아동의 개인정보를 수집하지 않습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>방침의 변경</h2>
+    <p>기능이나 권한이 바뀌면 이 페이지를 먼저 고치고 시행 일자와 개정 일자를 함께 올립니다. 중요한 변경은 앱 업데이트 설명에도 적습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>문의처</h2>
+    <p>개인정보 처리에 관한 문의: <a href="mailto:donghoonlee0205@gmail.com">donghoonlee0205@gmail.com</a></p>
+    <p>이 앱은 개인이 만든 비공식 앱이며, 국방부·병무청·각 군과 제휴하거나 대표하지 않습니다.</p>
+  </section>
+
+  <hr class="lang">
+
+  <section class="en">
+    <h2>Privacy Policy (English)</h2>
+    <p><strong>VacationBoard</strong> collects no personal data. There are no accounts, no sign-in, no servers, no ads, no analytics, and no third-party trackers. Everything you enter (branch, enlistment dates, leave and outing records, memos, settings) is stored only on your device and is never sent to the developer. If you connect Google Drive auto backup, the Google account email is kept only on your device to show which account is connected and is removed when you disconnect; it is never sent to the developer. The app also keeps a second copy in its private SharedPreferences and restores it if the WebView storage is cleared. If your phone's automatic backup (Google account) is enabled, that copy can be included in your own Google backup and restored on a new device; this backup is managed by Google under your account, never reaches the developer, and can be turned off in Settings &gt; Google &gt; Backup.</p>
+    <p><strong>Play Data safety.</strong> In Google Play's Data safety form, only the optional Google Drive auto backup described below is declared, as one optional collection item (App activity &gt; Other user-generated content). The feature is off by default; unless you turn it on, no data leaves your device.</p>
+    <p><strong>Optional Google Drive backup.</strong> Only if you turn on "Google Drive auto backup" in Settings &gt; Data and allow it with your Google account, the app uploads one backup file (<code>vacation-board-backup.json</code> — the same JSON as the manual backup) to a hidden, app-specific folder (appDataFolder) in <strong>your own Google Drive</strong> whenever your records change. It requests only non-sensitive scopes — <code>drive.appdata</code> (app-private folder only) plus <code>openid</code> and <code>email</code> (to show which account is connected) — and never reads any other Drive file. The backup is never sent to the developer (the app has no server); turning the connection off stops all Drive access. If you leave it off, the feature does nothing.</p>
+    <p><strong>Home screen widgets.</strong> The widgets read only the summary values the app has written on the device (D-day, discharge date, next schedule, partner species) to draw themselves. They request no extra permission and send nothing off the device.</p>
+    <p><strong>Permissions.</strong> Vibration — short haptics when a result is confirmed. Notifications — on-device scheduling for leave reminders (08:00 on the departure day, 20:00 the day before return); no remote push. Reboot restore — restores those local reminders after a restart. Wake lock — a normal permission used only so the device is awake at the moment a scheduled reminder fires. Calendar (read/write) — off by default; when you enable "Export to device calendar", the app creates a calendar named <code>휴가</code> and only adds, updates, or removes its own leave events, never reading or modifying your other calendars. Internet — declared by the Capacitor framework to load bundled local assets in the WebView. The app makes external requests only when you explicitly connect Google Drive auto backup: Google sign-in and uploading/downloading that one backup file to/from your own Drive. Otherwise zero external requests.</p>
+    <p><strong>Your control.</strong> You can export a JSON backup file, import one (the app shows its contents and asks for confirmation first), and delete any record you added from within the app. "Delete all records" in Settings wipes every leave, outing, memo, lunch/dinner appointment, meeting place, and dex entry from the device as soon as you finish the long-press on the button (about 0.6 s) — no confirm dialog — and a "Undo" toast stays available for 6 seconds afterwards (basic settings such as branch and enlistment date stay). If Google Drive auto backup is connected, "Delete all records" also overwrites that Drive backup file with the cleared state; disconnecting leaves the existing backup file in your Drive until you delete the app's hidden data in Drive settings. Saving or sharing a 9:16 story card sends only that image to the place you choose. Uninstalling the app removes the local data with it. Automatic device backup follows your phone's Google backup setting. This app targets users aged 18 and over.</p>
+    <p><strong>Contact.</strong> <a href="mailto:donghoonlee0205@gmail.com">donghoonlee0205@gmail.com</a> · Effective November 11, 2026 · Last revised December 26, 2026.</p>
+  </section>
+
+  <footer>
+    <p>외출·휴가판 (VacationBoard) · <code>com.hoon.vacationboard</code></p>
+    <p>시행 2026.11.11 · 개정 2026.12.26</p>
+  </footer>
+</main>
+</body>
+</html>
