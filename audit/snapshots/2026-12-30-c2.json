@@ -1,0 +1,105 @@
+{
+  "bench": {
+    "close": 5177.8,
+    "norm": 1022.41,
+    "ret": 0.02241,
+    "symbol": "KOSPI"
+  },
+  "cash": 2495760.0,
+  "closure": {
+    "closed_date": "2026-12-30",
+    "journal_hash": "a129332f079e0d22fea44f9869c2cf674fe9084ca4d6b1cb63861f01b50f3606",
+    "journal_seq": 22,
+    "reason": "사용자 지시(2026-12-30 KST '일단 e6는 종료하자.')로 E6 모의 포워드를 종료 — 핵심 과제(Core 실전 포트폴리오·재량 단기 북·실험실/5-1호 포워드·AI 모의운용 검증)에 집중",
+    "status": "closed_archived"
+  },
+  "counts": {
+    "history": 15,
+    "journal": 25,
+    "orders": 0,
+    "signals": 2,
+    "trades": 0
+  },
+  "date": "2026-12-30",
+  "day_ret": 0.0,
+  "discretionary": {
+    "book": "discretionary_short_term",
+    "cash_estimate_krw": {
+      "account_ledger_basis": 1870742,
+      "note": "추정 — 캡처에 예수금 없음. 상세는 journal seq 23 cash_after_sale_estimate.",
+      "short_book_basis_box_fill": 1730960,
+      "short_book_basis_seq20": 1733246
+    },
+    "closed_positions": [
+      {
+        "amount_krw": 1447580,
+        "evidence": "attachments/2026-12-31/1000022920-e92e7aafbef141f096b0322adac91392.jpg",
+        "fees_krw": 3674,
+        "fx_pnl_krw": -8797,
+        "qty": 7,
+        "realized_pnl_krw": 10247,
+        "realized_pnl_pct": 0.71,
+        "shares_after": 0,
+        "symbol": "SPCX",
+        "trade_date": "2026-12-30"
+      }
+    ],
+    "journal_seqs": [
+      18,
+      19,
+      20,
+      23,
+      24
+    ],
+    "note": "E6 성과·NAV 미합산. 종료(2026-12-30) 뒤 재량 단기 북 체결 기록 2건(seq 23 SPCX 매도 체결·seq 24 BOX 보유 재확인)을 append-only로 추가한 개정 스냅샷. E6 정산 수치(NAV·TWR·현금·보유)는 seq 22 시점과 동일.",
+    "open_positions": [
+      {
+        "auto_sell": "user_confirmed_registered (seq 19) · 감시중 화면 캡처 미확인",
+        "avg_price_usd": 45.1,
+        "cost_krw": 783707,
+        "evidence": "attachments/2026-12-31/1000022922-94aa3b8205d54a66b9e6787c52c3b5dc.jpg",
+        "qty": 13,
+        "shares_after": 13,
+        "stop_usd": 42.85,
+        "symbol": "BOX",
+        "target_usd": 51.19
+      }
+    ]
+  },
+  "engine": {
+    "book_sha256": "6257a2d24479573745f19c2a60761aecd6a672cc5771871b0fd3abbc3a9d89eb",
+    "config_sha256": "b72c3de66d778242b309406d7b517ed0899da30cd1ecae302f4876d132c4480c",
+    "market_sha256": "a92c5e2def5b5efa7b53b77c811ad417c900b0f582737940742530e8b23ed213",
+    "settle_sha256": "f203b7ff67fb42d06ca2a80218477ab503b6326c36368af9b37c92613a66f368"
+  },
+  "files": {
+    "data/idx/KOSPI.csv": "01bb9cb44e69d9eaf20ef514567cfc843309ebacf6cec00516b3b47efa5fefc7"
+  },
+  "gate": {
+    "close": 5177.8,
+    "dist": -0.200658,
+    "ma200": 6477.58,
+    "ma50": 5270.21,
+    "state": "CLOSED"
+  },
+  "heads": {
+    "history": "cdd6ff336275779b8c6f01e5d2a68a2d7d792aa5521ca57d419cca84d8a9b5f4",
+    "journal": "1211f82bb0bc637ec947f65e465ba63815f8d296a61ef8936e03280a2a42d6e7",
+    "trades": "GENESIS"
+  },
+  "kind": "discretionary_update",
+  "nav": 2495760.0,
+  "open_risk_r": 0.0,
+  "ots": null,
+  "positions": [],
+  "price_date": "2026-12-30",
+  "realized_r": 0.0,
+  "revision": 2,
+  "seq": 17,
+  "supersedes": {
+    "seq": 16,
+    "sha256": "2ff1b63fde44110c97803a814bf61dbae1a3e3283da2bc683b1a20cad1ff3b5f",
+    "snapshot": "audit/snapshots/2026-12-30-c1.json"
+  },
+  "twr": 0.0
+}

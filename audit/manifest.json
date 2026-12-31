@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-30T16:51:03+09:00",
+  "generated_at": "2026-12-31T18:50:52+09:00",
   "date": "2026-12-30",
   "price_date": "2026-12-30",
-  "seq": 16,
-  "snapshot": "audit/snapshots/2026-12-30-c1.json",
-  "snapshot_sha256": "2ff1b63fde44110c97803a814bf61dbae1a3e3283da2bc683b1a20cad1ff3b5f",
+  "seq": 17,
+  "snapshot": "audit/snapshots/2026-12-30-c2.json",
+  "snapshot_sha256": "cfba0cd0d49e1f37962525722b97d7d601e53e9d1630131a3fbc0052e68de2f4",
   "history_hash": "cdd6ff336275779b8c6f01e5d2a68a2d7d792aa5521ca57d419cca84d8a9b5f4",
-  "journal_hash": "a129332f079e0d22fea44f9869c2cf674fe9084ca4d6b1cb63861f01b50f3606",
+  "journal_hash": "1211f82bb0bc637ec947f65e465ba63815f8d296a61ef8936e03280a2a42d6e7",
   "nav": 2495760.0,
   "twr": 0.0,
   "bench_ret": 0.02241,
@@ -18,5 +18,13 @@
     "journal_seq": 22,
     "journal_hash": "a129332f079e0d22fea44f9869c2cf674fe9084ca4d6b1cb63861f01b50f3606",
     "closed_date": "2026-12-30"
+  },
+  "discretionary_update": {
+    "journal_seqs": [
+      23,
+      24
+    ],
+    "note": "SPCX 7주 매도 체결(실현 +10,247원, 잔고 0) · BOX 13주 보유 재확인 — E6 성과 미합산",
+    "snapshot": "audit/snapshots/2026-12-30-c2.json"
   }
 }
